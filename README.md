@@ -28,9 +28,17 @@ Canlı konum takibi, özel mesajlaşma, ödeme ve e-ticaret ilk sürümün dış
 - Tailwind CSS
 - Supabase (PostgreSQL, Auth, Storage)
 - OpenStreetMap tabanlı harita çözümü
-- Vercel dağıtımı
+- Dağıtım hizmeti: ücretsiz kullanım koşulları ve ticari kullanım uygunluğu kontrol edilerek seçilecek
 
 Teknoloji seçimi uygulama iskeleti oluşturulurken doğrulanacaktır.
+
+## Proje çalışma tercihleri
+
+- **Dil:** İlk sürüm tamamen Türkçe olacaktır. Menü, buton, form, hata mesajı ve kullanıcıya görünen tüm metinler Türkçe hazırlanacaktır.
+- **Cihaz:** Masaüstü bilgisayar ve telefon ekranlarında rahat kullanılacak, mobil uyumlu tasarım yapılacaktır.
+- **Bütçe:** İlk geliştirme ve deneme aşamasında ücretsiz planlar tercih edilecektir. Ücret gerektiren hiçbir hizmet, kullanıcıya maliyeti ve gerekçesi açıklanıp onay alınmadan etkinleştirilmeyecektir.
+- **Çalışma biçimi:** Proje sahibi yazılım bilgisi olmayan kullanıcıdır. Teknik işlemler küçük adımlara bölünecek; her adım sade Türkçe ile açıklanacak ve kullanıcıdan yalnızca gerekli işlem istenecektir.
+- **Güvenlik:** Parola, doğrulama kodu, API anahtarı ve gizli erişim bilgileri sohbet içinde istenmeyecek veya herkese açık depoya eklenmeyecektir.
 
 ## İlkeler
 
