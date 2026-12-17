@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function SiteHeader() {
   const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false);\n  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -58,7 +58,7 @@ export default function SiteHeader() {
             <span className="px-4 py-2.5 text-sm text-ink/40">Yükleniyor...</span>
           ) : user ? (
             <>
-              <span className="hidden max-w-36 truncate px-3 text-sm font-bold text-forest sm:inline" title={user.email ?? displayName}>
+              {isAdmin && <Link href="/admin" className="rounded-full bg-[#eaf5c9] px-3 py-2 text-xs font-extrabold text-[#174f40]">Yönetim</Link>}\n              <span className="hidden max-w-36 truncate px-3 text-sm font-bold text-forest sm:inline" title={user.email ?? displayName}>
                 Merhaba, {displayName}
               </span>
               <button onClick={handleSignOut} className="rounded-full border border-forest/20 px-4 py-2.5 text-sm font-bold text-forest transition hover:bg-forest/5">
