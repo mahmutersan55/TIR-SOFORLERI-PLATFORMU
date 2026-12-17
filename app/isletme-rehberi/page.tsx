@@ -131,7 +131,14 @@ export default function BusinessDirectoryPage() {
                     <div className="mt-4 flex flex-wrap gap-2">
                       {business.phone && <a href={"tel:" + business.phone} className="rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white">Ara</a>}
                       {business.website && <a href={business.website} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Web sitesi</a>}
-                      {business.latitude !== null && business.longitude !== null && <a href={"https://www.openstreetmap.org/?mlat=" + business.latitude + "&mlon=" + business.longitude + "#map=16/" + business.latitude + "/" + business.longitude} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Haritada gör</a>}
+                      <a
+                        href={business.latitude !== null && business.longitude !== null
+                          ? "https://www.openstreetmap.org/?mlat=" + business.latitude + "&mlon=" + business.longitude + "#map=16/" + business.latitude + "/" + business.longitude
+                          : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([business.name, business.address, business.district, business.city, "Türkiye"].filter(Boolean).join(", "))}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]"
+                      >Haritada gör / yol tarifi</a>
                     </div>
                   </article>
                 );
