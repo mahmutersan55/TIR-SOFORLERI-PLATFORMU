@@ -32,6 +32,7 @@ export default function CommunityPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [databaseReady, setDatabaseReady] = useState(true);
+  const [databaseError, setDatabaseError] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -51,12 +52,19 @@ export default function CommunityPage() {
     ]);
 
     if (categoryError || postError) {
+      const details = [
+        categoryError ? "Konu başlıkları: " + categoryError.message : "",
+        postError ? "Paylaşımlar: " + postError.message : ""
+      ].filter(Boolean).join(" | ");
+      setDatabaseError(details || "Veritabanı tabloları okunamadı.");
       setDatabaseReady(false);
       setCategories([]);
       setPosts([]);
       setLoadingPosts(false);
       return;
     }
+
+    setDatabaseError("");
 
     const categoryRows = (categoryData ?? []) as Category[];
     const postRows = (postData ?? []) as Omit<Post, "categoryName" | "authorName">[];
@@ -161,7 +169,8 @@ export default function CommunityPage() {
         {!databaseReady ? (
           <div className="mt-8 rounded-3xl border border-[#e7d7a7] bg-[#fff9e9] p-6 sm:p-8">
             <h2 className="text-lg font-extrabold">Topluluk veritabanı henüz etkinleştirilmedi.</h2>
-            <p className="mt-2 text-sm leading-7 text-black/65">Gönderilerin güvenli şekilde kaydedilmesi için Supabase SQL kurulum adımı gerekiyor. Bu işlem tamamlanınca paylaşım alanı otomatik olarak çalışacak.</p>
+            <p className="mt-2 text-sm leading-7 text-black/65">Veritabanı bağlantısı veya tablo izinleri kontrol edilmeli. Sorunun tam nedeni aşağıda görünüyor.</p>
+            <p className="mt-3 break-words rounded-xl bg-white/80 p-3 text-xs leading-6 text-[#7a3b18]">{databaseError || "Henüz ayrıntı alınamadı."}</p>
           </div>
         ) : (
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
