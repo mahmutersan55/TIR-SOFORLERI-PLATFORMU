@@ -3,6 +3,12 @@
 ## Ürün amacı
 Şoförlerin yol üzerindeki pratik ihtiyaçlarını karşılayan, Türkiye çapında erişilebilir topluluk ve işletme rehberi.
 
+## Proje sahibi çalışma tercihleri
+- Uygulamanın kullanıcıya görünen bütün metinleri ilk sürümde Türkçe olacak.
+- Masaüstü bilgisayar ve telefon ekranlarında kullanılabilir, mobil uyumlu arayüz hazırlanacak.
+- İlk aşamada ücretsiz hizmet planları kullanılacak. Ücretli hizmete geçmeden önce maliyet ve gerekçe açıklanıp açık onay alınacak.
+- Proje sahibi yazılım bilmediğinden teknik adımlar sade Türkçe ile, tek tek anlatılacak. Kullanıcıdan gereksiz kod yazması veya teknik ayar yapması istenmeyecek.
+
 ## Kullanıcı rolleri
 - Ziyaretçi: Herkese açık gönderileri ve işletme kayıtlarını görüntüler; arama ve filtreleme yapar.
 - Üye: Ziyaretçi yetkilerine ek olarak gönderi, yorum ve işletme değerlendirmesi oluşturur.
