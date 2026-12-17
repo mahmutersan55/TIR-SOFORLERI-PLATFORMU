@@ -9,6 +9,7 @@ import SiteHeader from "@/components/site-header";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Category = { id: string; name: string; slug: string };
+type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string; authorName: string };
 type Post = {
   id: string;
   author_id: string;
@@ -20,6 +21,9 @@ type Post = {
   created_at: string;
   categoryName: string;
   authorName: string;
+  likeCount: number;
+  likedByMe: boolean;
+  comments: Comment[];
 };
 
 const inputClass = "mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-sm font-normal outline-none transition focus:border-[#174f40]";
@@ -41,22 +45,34 @@ export default function CommunityPage() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [commentSaving, setCommentSaving] = useState<string | null>(null);
+  const [interactionError, setInteractionError] = useState("");
 
   const loadCommunity = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
     setLoadingPosts(true);
     setError("");
-    const [{ data: categoryData, error: categoryError }, { data: postData, error: postError }] = await Promise.all([
+    const [
+      { data: categoryData, error: categoryError },
+      { data: postData, error: postError },
+      { data: likeData, error: likeError },
+      { data: commentData, error: commentError }
+    ] = await Promise.all([
       supabase.from("post_categories").select("id,name,slug").order("name"),
-      supabase.from("posts").select("id,author_id,category_id,title,body,city,route_label,created_at").eq("status", "published").order("created_at", { ascending: false }).limit(50)
+      supabase.from("posts").select("id,author_id,category_id,title,body,city,route_label,created_at").eq("status", "published").order("created_at", { ascending: false }).limit(50),
+      supabase.from("post_likes").select("post_id,user_id"),
+      supabase.from("comments").select("id,post_id,author_id,body,created_at").eq("status", "published").order("created_at", { ascending: true })
     ]);
 
-    if (categoryError || postError) {
+    if (categoryError || postError || likeError || commentError) {
       const details = [
         categoryError ? "Konu başlıkları: " + categoryError.message : "",
-        postError ? "Paylaşımlar: " + postError.message : ""
+        postError ? "Paylaşımlar: " + postError.message : "",
+        likeError ? "Beğeniler: " + likeError.message : "",
+        commentError ? "Yorumlar: " + commentError.message : ""
       ].filter(Boolean).join(" | ");
-      setDatabaseError(details || "Veritabanı tabloları okunamadı.");
+      setDatabaseError(details || "Topluluk verileri okunamadı.");
       setDatabaseReady(false);
       setCategories([]);
       setPosts([]);
@@ -65,27 +81,47 @@ export default function CommunityPage() {
     }
 
     setDatabaseError("");
-
     const categoryRows = (categoryData ?? []) as Category[];
-    const postRows = (postData ?? []) as Omit<Post, "categoryName" | "authorName">[];
-    const authorIds = Array.from(new Set(postRows.map((post) => post.author_id)));
-    const [profileResult] = authorIds.length
-      ? await Promise.all([supabase.from("profiles").select("id,display_name").in("id", authorIds)])
-      : [{ data: [], error: null } as { data: { id: string; display_name: string }[]; error: null }];
+    const postRows = (postData ?? []) as Omit<Post, "categoryName" | "authorName" | "likeCount" | "likedByMe" | "comments">[];
+    const likes = (likeData ?? []) as { post_id: string; user_id: string }[];
+    const commentRows = (commentData ?? []) as Omit<Comment, "authorName">[];
+    const authorIds = Array.from(new Set([
+      ...postRows.map((post) => post.author_id),
+      ...commentRows.map((comment) => comment.author_id)
+    ]));
+    const profileResult = authorIds.length
+      ? await supabase.from("profiles").select("id,display_name").in("id", authorIds)
+      : { data: [], error: null };
+
+    if (profileResult.error) {
+      setDatabaseError("Üye bilgileri: " + profileResult.error.message);
+      setDatabaseReady(false);
+      setLoadingPosts(false);
+      return;
+    }
 
     const profileMap = new Map(((profileResult.data ?? []) as { id: string; display_name: string }[]).map((profile) => [profile.id, profile.display_name]));
     const categoryMap = new Map(categoryRows.map((category) => [category.id, category.name]));
+    const commentsByPost = new Map<string, Comment[]>();
+    commentRows.forEach((comment) => {
+      const list = commentsByPost.get(comment.post_id) ?? [];
+      list.push({ ...comment, authorName: profileMap.get(comment.author_id) ?? "Yol arkadaşımız" });
+      commentsByPost.set(comment.post_id, list);
+    });
 
     setCategories(categoryRows);
     setPosts(postRows.map((post) => ({
       ...post,
       categoryName: post.category_id ? categoryMap.get(post.category_id) ?? "Diğer" : "Genel",
-      authorName: profileMap.get(post.author_id) ?? "Yol arkadaşımız"
+      authorName: profileMap.get(post.author_id) ?? "Yol arkadaşımız",
+      likeCount: likes.filter((like) => like.post_id === post.id).length,
+      likedByMe: likes.some((like) => like.post_id === post.id && like.user_id === user?.id),
+      comments: commentsByPost.get(post.id) ?? []
     })));
     setCategoryId((current) => current || categoryRows[0]?.id || "");
     setDatabaseReady(true);
     setLoadingPosts(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     let active = true;
@@ -152,6 +188,42 @@ export default function CommunityPage() {
     }
   }
 
+  async function handleLike(post: Post) {
+    if (!user) return;
+    setInteractionError("");
+    const supabase = getSupabaseBrowserClient();
+    const result = post.likedByMe
+      ? await supabase.from("post_likes").delete().eq("post_id", post.id).eq("user_id", user.id)
+      : await supabase.from("post_likes").insert({ post_id: post.id, user_id: user.id });
+    if (result.error) {
+      setInteractionError("Beğeni kaydedilemedi: " + result.error.message);
+      return;
+    }
+    await loadCommunity();
+  }
+
+  async function handleComment(event: FormEvent<HTMLFormElement>, postId: string) {
+    event.preventDefault();
+    if (!user) return;
+    const commentBody = (commentDrafts[postId] ?? "").trim();
+    if (!commentBody) return;
+    setCommentSaving(postId);
+    setInteractionError("");
+    const { error: commentError } = await getSupabaseBrowserClient().from("comments").insert({
+      post_id: postId,
+      author_id: user.id,
+      body: commentBody,
+      status: "published"
+    });
+    if (commentError) {
+      setInteractionError("Yorum eklenemedi: " + commentError.message);
+    } else {
+      setCommentDrafts((current) => ({ ...current, [postId]: "" }));
+      await loadCommunity();
+    }
+    setCommentSaving(null);
+  }
+
   if (checking || !user) {
     return <main className="min-h-screen bg-[#f5f4ef]"><div className="mx-auto max-w-3xl px-5 py-24 text-center text-sm font-semibold text-[#174f40]">Hesabın kontrol ediliyor...</div></main>;
   }
@@ -214,6 +286,7 @@ export default function CommunityPage() {
                 <button onClick={() => void loadCommunity()} className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40] hover:bg-white">Yenile</button>
               </div>
 
+              {interactionError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{interactionError}</p>}
               {loadingPosts ? <p className="mt-6 text-sm text-black/50">Paylaşımlar yükleniyor...</p> : posts.length === 0 ? (
                 <div className="mt-5 rounded-3xl border border-dashed border-black/15 bg-white/60 p-7">
                   <h3 className="font-extrabold">Henüz paylaşım yok.</h3>
@@ -230,7 +303,27 @@ export default function CommunityPage() {
                       <h3 className="mt-4 text-lg font-extrabold">{post.title}</h3>
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-black/65">{post.body}</p>
                       {(post.city || post.route_label) && <p className="mt-4 text-xs font-semibold text-[#174f40]">{[post.city, post.route_label].filter(Boolean).join(" · ")}</p>}
-                      <div className="mt-4 border-t border-black/5 pt-3 text-xs font-semibold text-black/45">{post.authorName}</div>
+                      <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-3 text-xs font-semibold text-black/45">
+                        <span>{post.authorName}</span>
+                        <button type="button" onClick={() => void handleLike(post)} className={`rounded-full px-3 py-2 text-sm font-bold transition ${post.likedByMe ? "bg-[#eaf5c9] text-[#174f40]" : "bg-[#f5f4ef] text-black/65 hover:bg-[#eaf5c9]"}`} aria-pressed={post.likedByMe}>
+                          {post.likedByMe ? "♥ Beğendin" : "♡ Beğen"} · {post.likeCount}
+                        </button>
+                      </div>
+                      <div className="mt-4 border-t border-black/5 pt-4">
+                        <h4 className="text-sm font-extrabold">Yorumlar ({post.comments.length})</h4>
+                        {post.comments.length > 0 && <div className="mt-3 space-y-3">
+                          {post.comments.map((comment) => <div key={comment.id} className="rounded-xl bg-[#f7f7f3] p-3">
+                            <p className="text-xs font-bold text-[#174f40]">{comment.authorName}</p>
+                            <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-black/70">{comment.body}</p>
+                          </div>)}
+                        </div>}
+                        <form onSubmit={(event) => void handleComment(event, post.id)} className="mt-3 flex flex-col gap-2">
+                          <textarea value={commentDrafts[post.id] ?? ""} onChange={(event) => setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))} rows={2} maxLength={2000} required placeholder="Bu paylaşıma yorum yaz..." className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#174f40]" />
+                          <button disabled={commentSaving === post.id || !(commentDrafts[post.id] ?? "").trim()} type="submit" className="self-end rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                            {commentSaving === post.id ? "Gönderiliyor..." : "Yorum yap"}
+                          </button>
+                        </form>
+                      </div>
                     </article>
                   ))}
                 </div>
