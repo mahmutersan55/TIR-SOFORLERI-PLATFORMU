@@ -48,9 +48,9 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-semibold text-ink/70 md:flex">
-          <a className="transition hover:text-forest" href="#topluluk">Topluluk</a>
-          <a className="transition hover:text-forest" href="#rehber">İşletme rehberi</a>
-          <a className="transition hover:text-forest" href="#nasil-calisir">Nasıl çalışır?</a>
+          <Link className="transition hover:text-forest" href="/topluluk">Topluluk</Link>
+          <Link className="transition hover:text-forest" href="/isletme-rehberi">İşletme rehberi</Link>
+          <Link className="transition hover:text-forest" href="/#nasil-calisir">Nasıl çalışır?</Link>
         </nav>
 
         <div className="flex items-center gap-2">
