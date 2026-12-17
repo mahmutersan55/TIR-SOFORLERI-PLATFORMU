@@ -3,17 +3,29 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Mode = "signup" | "login";
 
 export default function AuthPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("signup");
 
   useEffect(() => {
     const requestedMode = new URLSearchParams(window.location.search).get("mode");
     if (requestedMode === "login") setMode("login");
-  }, []);
+
+    let active = true;
+    try {
+      getSupabaseBrowserClient().auth.getUser().then(({ data }) => {
+        if (active && data.user) router.replace("/topluluk");
+      });
+    } catch {
+      // Supabase ayarları yoksa giriş/kayıt ekranı açık kalır.
+    }
+    return () => { active = false; };
+  }, [router]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
