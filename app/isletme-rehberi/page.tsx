@@ -19,6 +19,7 @@ type Business = {
   longitude: number | null;
   phone: string | null;
   website: string | null;
+  truck_access: boolean; truck_parking: boolean; shower_available: boolean; toilet_available: boolean; food_available: boolean; open_24_hours: boolean;
 };
 type Review = { business_id: string; rating: number };
 
@@ -44,7 +45,7 @@ export default function BusinessDirectoryPage() {
       { data: reviewRows, error: reviewError }
     ] = await Promise.all([
       supabase.from("business_categories").select("id,name,slug").order("name"),
-      supabase.from("businesses").select("id,name,category_id,description,city,district,address,latitude,longitude,phone,website").eq("verification_status", "verified").order("name"),
+      supabase.from("businesses").select("id,name,category_id,description,city,district,address,latitude,longitude,phone,website,truck_access,truck_parking,shower_available,toilet_available,food_available,open_24_hours").eq("verification_status", "verified").order("name"),
       supabase.from("business_reviews").select("business_id,rating")
     ]);
 
@@ -127,6 +128,14 @@ export default function BusinessDirectoryPage() {
                     <p className="mt-1 text-sm font-semibold text-[#174f40]">{[business.district, business.city].filter(Boolean).join(", ")}</p>
                     {business.description && <p className="mt-3 text-sm leading-6 text-black/60">{business.description}</p>}
                     {business.address && <p className="mt-3 text-sm leading-6 text-black/65">{business.address}</p>}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {business.truck_access && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🚛 Tırla giriş</span>}
+                      {business.truck_parking && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🅿️ Tır parkı</span>}
+                      {business.shower_available && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🚿 Duş</span>}
+                      {business.toilet_available && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🚻 Tuvalet</span>}
+                      {business.food_available && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🍽️ Yemek</span>}
+                      {business.open_24_hours && <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-bold text-[#174f40]">🕒 7/24 açık</span>}
+                    </div>
                     <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-4 text-sm">
                       <span className="font-bold text-[#174f40]">{average === null ? "Henüz puan yok" : "★ " + average.toFixed(1) + " / 5"} <span className="font-normal text-black/40">({businessReviews.length} değerlendirme)</span></span>
                     </div>
