@@ -1,3 +1,5 @@
+import SiteHeader from "@/components/site-header";
+
 const categories = [
   { icon: "🅿️", title: "Tır parkı", detail: "Park ve dinlenme alanları" },
   { icon: "🔧", title: "Tamir & bakım", detail: "Servis ve ustalar" },
@@ -27,26 +29,7 @@ const samplePosts = [
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-sand/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="#" className="flex items-center gap-3" aria-label="Yoldaş ana sayfa">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-forest text-xl text-lime">Y</span>
-            <span>
-              <span className="block text-xl font-black tracking-tight">YOLDAŞ</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-forest/60">Yolun ortak sesi</span>
-            </span>
-          </a>
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-ink/70 md:flex">
-            <a className="transition hover:text-forest" href="#topluluk">Topluluk</a>
-            <a className="transition hover:text-forest" href="#rehber">İşletme rehberi</a>
-            <a className="transition hover:text-forest" href="#nasil-calisir">Nasıl çalışır?</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <a href="/auth?mode=login" className="hidden rounded-full px-4 py-2.5 text-sm font-bold text-forest sm:inline-flex">Giriş yap</a>
-            <a href="/auth?mode=signup" className="rounded-full bg-forest px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-ink">Üye ol</a>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="relative overflow-hidden bg-forest text-white">
         <div className="absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/10" />
