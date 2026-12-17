@@ -129,7 +129,8 @@ export default function BusinessDirectoryPage() {
                       <span className="font-bold text-[#174f40]">{average === null ? "Henüz puan yok" : "★ " + average.toFixed(1) + " / 5"} <span className="font-normal text-black/40">({businessReviews.length} değerlendirme)</span></span>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {business.phone && <a href={"tel:" + business.phone} className="rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white">Ara</a>}
+                      <Link href={"/isletme-rehberi/" + business.id} className="rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white">Detayları gör</Link>
+                      {business.phone && <a href={"tel:" + business.phone} className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Ara</a>}
                       {business.website && <a href={business.website} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Web sitesi</a>}
                       <a
                         href={business.latitude !== null && business.longitude !== null
