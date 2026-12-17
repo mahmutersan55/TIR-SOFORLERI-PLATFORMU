@@ -40,6 +40,8 @@ export default function BusinessAdminPage() {
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
   const [description, setDescription] = useState("");
 
   const loadData = useCallback(async () => {
@@ -107,12 +109,14 @@ export default function BusinessAdminPage() {
       district: district.trim() || null,
       address: address.trim() || null,
       phone: phone.trim() || null,
+      latitude: latitude.trim() ? Number(latitude) : null,
+      longitude: longitude.trim() ? Number(longitude) : null,
       description: description.trim() || null,
       verification_status: "pending"
     });
     if (insertError) setError("İşletme kaydedilemedi: " + insertError.message);
     else {
-      setName(""); setCity(""); setDistrict(""); setAddress(""); setPhone(""); setDescription("");
+      setName(""); setCity(""); setDistrict(""); setAddress(""); setPhone(""); setLatitude(""); setLongitude(""); setDescription("");
       setNotice("İşletme kaydedildi. Kontrol edilip onaylanana kadar rehberde görünmeyecek.");
       await loadData();
     }
@@ -176,6 +180,18 @@ export default function BusinessAdminPage() {
                 <label className="block text-sm font-bold">Telefon
                   <input maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} placeholder="İsteğe bağlı" />
                 </label>
+                <div className="rounded-2xl bg-[#f5f4ef] p-4">
+                  <p className="text-sm font-bold">Harita koordinatları <span className="font-normal text-black/45">(isteğe bağlı)</span></p>
+                  <p className="mt-1 text-xs leading-5 text-black/55">Enlem ve boylam girilirse işletmenin haritadaki işareti tam konumunda gösterilebilir.</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label className="block text-xs font-bold text-black/65">Enlem
+                      <input type="number" step="any" min="-90" max="90" value={latitude} onChange={(e) => setLatitude(e.target.value)} className={inputClass} placeholder="Örn. 41.12345" />
+                    </label>
+                    <label className="block text-xs font-bold text-black/65">Boylam
+                      <input type="number" step="any" min="-180" max="180" value={longitude} onChange={(e) => setLongitude(e.target.value)} className={inputClass} placeholder="Örn. 36.12345" />
+                    </label>
+                  </div>
+                </div>
                 <label className="block text-sm font-bold">Açıklama
                   <textarea rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} placeholder="Tır park yeri, duş, yemek, çalışma saatleri gibi bilgiler..." />
                 </label>
