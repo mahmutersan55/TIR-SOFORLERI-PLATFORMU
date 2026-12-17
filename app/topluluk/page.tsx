@@ -18,6 +18,8 @@ type Post = {
   body: string;
   city: string | null;
   route_label: string | null;
+  media_path: string | null;
+  media_type: "image" | "video" | null;
   created_at: string;
   categoryName: string;
   authorName: string;
@@ -27,6 +29,8 @@ type Post = {
 };
 
 const inputClass = "mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-sm font-normal outline-none transition focus:border-[#174f40]";
+const MAX_MEDIA_SIZE = 50 * 1024 * 1024;
+const ALLOWED_MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
 
 export default function CommunityPage() {
   const router = useRouter();
@@ -42,6 +46,7 @@ export default function CommunityPage() {
   const [body, setBody] = useState("");
   const [city, setCity] = useState("");
   const [routeLabel, setRouteLabel] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -52,7 +57,6 @@ export default function CommunityPage() {
   const loadCommunity = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
     setLoadingPosts(true);
-    setError("");
     const [
       { data: categoryData, error: categoryError },
       { data: postData, error: postError },
@@ -60,7 +64,7 @@ export default function CommunityPage() {
       { data: commentData, error: commentError }
     ] = await Promise.all([
       supabase.from("post_categories").select("id,name,slug").order("name"),
-      supabase.from("posts").select("id,author_id,category_id,title,body,city,route_label,created_at").eq("status", "published").order("created_at", { ascending: false }).limit(50),
+      supabase.from("posts").select("id,author_id,category_id,title,body,city,route_label,media_path,media_type,created_at").eq("status", "published").order("created_at", { ascending: false }).limit(50),
       supabase.from("post_likes").select("post_id,user_id"),
       supabase.from("comments").select("id,post_id,author_id,body,created_at").eq("status", "published").order("created_at", { ascending: true })
     ]);
@@ -80,15 +84,11 @@ export default function CommunityPage() {
       return;
     }
 
-    setDatabaseError("");
     const categoryRows = (categoryData ?? []) as Category[];
     const postRows = (postData ?? []) as Omit<Post, "categoryName" | "authorName" | "likeCount" | "likedByMe" | "comments">[];
     const likes = (likeData ?? []) as { post_id: string; user_id: string }[];
     const commentRows = (commentData ?? []) as Omit<Comment, "authorName">[];
-    const authorIds = Array.from(new Set([
-      ...postRows.map((post) => post.author_id),
-      ...commentRows.map((comment) => comment.author_id)
-    ]));
+    const authorIds = Array.from(new Set([...postRows.map((post) => post.author_id), ...commentRows.map((comment) => comment.author_id)]));
     const profileResult = authorIds.length
       ? await supabase.from("profiles").select("id,display_name").in("id", authorIds)
       : { data: [], error: null };
@@ -119,6 +119,7 @@ export default function CommunityPage() {
       comments: commentsByPost.get(post.id) ?? []
     })));
     setCategoryId((current) => current || categoryRows[0]?.id || "");
+    setDatabaseError("");
     setDatabaseReady(true);
     setLoadingPosts(false);
   }, [user]);
@@ -126,7 +127,6 @@ export default function CommunityPage() {
   useEffect(() => {
     let active = true;
     const supabase = getSupabaseBrowserClient();
-
     supabase.auth.getUser().then(({ data, error: authError }) => {
       if (!active) return;
       if (authError || !data.user) {
@@ -136,7 +136,6 @@ export default function CommunityPage() {
       setUser(data.user);
       setChecking(false);
     });
-
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) router.replace("/auth?mode=login");
@@ -145,7 +144,6 @@ export default function CommunityPage() {
         setChecking(false);
       }
     });
-
     return () => {
       active = false;
       listener.subscription.unsubscribe();
@@ -156,29 +154,66 @@ export default function CommunityPage() {
     if (user) void loadCommunity();
   }, [user, loadCommunity]);
 
+  function handleMediaChange(file: File | null) {
+    setError("");
+    if (!file) {
+      setMediaFile(null);
+      return;
+    }
+    if (!ALLOWED_MEDIA_TYPES.includes(file.type)) {
+      setMediaFile(null);
+      setError("Bu dosya türü desteklenmiyor. JPG, PNG, WEBP, GIF, MP4, WEBM veya MOV seçebilirsin.");
+      return;
+    }
+    if (file.size > MAX_MEDIA_SIZE) {
+      setMediaFile(null);
+      setError("Dosya 50 MB sınırını aşıyor. Daha küçük bir fotoğraf veya video seç.");
+      return;
+    }
+    setMediaFile(file);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user) return;
     setSaving(true);
     setNotice("");
     setError("");
+    const supabase = getSupabaseBrowserClient();
+    let uploadedPath: string | null = null;
 
     try {
-      const { error: insertError } = await getSupabaseBrowserClient().from("posts").insert({
+      if (mediaFile) {
+        const extension = mediaFile.name.split(".").pop()?.toLowerCase() || (mediaFile.type.startsWith("image/") ? "jpg" : "mp4");
+        uploadedPath = user.id + "/" + crypto.randomUUID() + "." + extension;
+        const { error: uploadError } = await supabase.storage.from("community-media").upload(uploadedPath, mediaFile, {
+          contentType: mediaFile.type,
+          upsert: false
+        });
+        if (uploadError) throw uploadError;
+      }
+
+      const { error: insertError } = await supabase.from("posts").insert({
         author_id: user.id,
         category_id: categoryId || null,
         title: title.trim(),
         body: body.trim(),
         city: city.trim() || null,
         route_label: routeLabel.trim() || null,
+        media_path: uploadedPath,
+        media_type: mediaFile ? (mediaFile.type.startsWith("image/") ? "image" : "video") : null,
         status: "published"
       });
-      if (insertError) throw insertError;
+      if (insertError) {
+        if (uploadedPath) await supabase.storage.from("community-media").remove([uploadedPath]);
+        throw insertError;
+      }
 
       setTitle("");
       setBody("");
       setCity("");
       setRouteLabel("");
+      setMediaFile(null);
       setNotice("Paylaşımın topluluğa eklendi. Teşekkürler!");
       await loadCommunity();
     } catch (caught) {
@@ -229,6 +264,7 @@ export default function CommunityPage() {
   }
 
   const displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Yol arkadaşımız";
+  const supabase = getSupabaseBrowserClient();
 
   return (
     <main className="min-h-screen bg-[#f5f4ef] text-[#17211f]">
@@ -249,7 +285,7 @@ export default function CommunityPage() {
             <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm sm:p-8">
               <span className="inline-flex rounded-full bg-[#d8f36a] px-3 py-1 text-[10px] font-black tracking-widest text-[#174f40]">YENİ PAYLAŞIM</span>
               <h2 className="mt-4 text-xl font-extrabold">Yolda ne öğrendin?</h2>
-              <p className="mt-2 text-sm leading-6 text-black/55">Kısa ve anlaşılır yaz. Paylaşımın diğer üyeler tarafından görülebilir.</p>
+              <p className="mt-2 text-sm leading-6 text-black/55">Kısa ve anlaşılır yaz. İstersen paylaşımına bir fotoğraf veya video da ekleyebilirsin.</p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <label className="block text-sm font-bold">Paylaşım türü
@@ -272,10 +308,29 @@ export default function CommunityPage() {
                     <input maxLength={120} value={routeLabel} onChange={(event) => setRouteLabel(event.target.value)} className={inputClass} placeholder="Örn. Samsun - Ordu" />
                   </label>
                 </div>
+
+                <div className="rounded-2xl border border-dashed border-[#174f40]/30 bg-[#f7f8f2] p-4">
+                  <label className="block text-sm font-bold text-[#174f40]">Fotoğraf veya video ekle (isteğe bağlı)
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                      onChange={(event) => handleMediaChange(event.target.files?.[0] ?? null)}
+                      className="mt-3 block w-full text-sm text-black/65 file:mr-3 file:rounded-full file:border-0 file:bg-[#174f40] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-[#102f26]"
+                    />
+                  </label>
+                  <p className="mt-2 text-xs leading-5 text-black/50">JPG, PNG, WEBP, GIF, MP4, WEBM veya MOV. En fazla 50 MB. Her paylaşımda şimdilik tek dosya eklenebilir.</p>
+                  {mediaFile && (
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white p-3 text-xs">
+                      <span className="min-w-0 truncate font-semibold">{mediaFile.name} · {(mediaFile.size / (1024 * 1024)).toFixed(1)} MB</span>
+                      <button type="button" onClick={() => setMediaFile(null)} className="shrink-0 font-bold text-red-600">Kaldır</button>
+                    </div>
+                  )}
+                </div>
+
                 {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700">{error}</p>}
                 {notice && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm leading-6 text-green-800">{notice}</p>}
                 <button disabled={saving || !categoryId} type="submit" className="w-full rounded-full bg-[#174f40] px-5 py-3.5 font-extrabold text-white transition hover:bg-[#102f26] disabled:cursor-not-allowed disabled:opacity-60">
-                  {saving ? "Paylaşılıyor..." : "Toplulukta paylaş"}
+                  {saving ? (mediaFile ? "Dosya yükleniyor ve paylaşılıyor..." : "Paylaşılıyor...") : "Toplulukta paylaş"}
                 </button>
               </form>
             </section>
@@ -294,38 +349,45 @@ export default function CommunityPage() {
                 </div>
               ) : (
                 <div className="mt-5 space-y-4">
-                  {posts.map((post) => (
-                    <article key={post.id} className="rounded-3xl border border-black/5 bg-white p-5 shadow-sm">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#174f40]">{post.categoryName}</span>
-                        <time className="text-xs text-black/40">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(post.created_at))}</time>
-                      </div>
-                      <h3 className="mt-4 text-lg font-extrabold">{post.title}</h3>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-black/65">{post.body}</p>
-                      {(post.city || post.route_label) && <p className="mt-4 text-xs font-semibold text-[#174f40]">{[post.city, post.route_label].filter(Boolean).join(" · ")}</p>}
-                      <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-3 text-xs font-semibold text-black/45">
-                        <span>{post.authorName}</span>
-                        <button type="button" onClick={() => void handleLike(post)} className={`rounded-full px-3 py-2 text-sm font-bold transition ${post.likedByMe ? "bg-[#eaf5c9] text-[#174f40]" : "bg-[#f5f4ef] text-black/65 hover:bg-[#eaf5c9]"}`} aria-pressed={post.likedByMe}>
-                          {post.likedByMe ? "♥ Beğendin" : "♡ Beğen"} · {post.likeCount}
-                        </button>
-                      </div>
-                      <div className="mt-4 border-t border-black/5 pt-4">
-                        <h4 className="text-sm font-extrabold">Yorumlar ({post.comments.length})</h4>
-                        {post.comments.length > 0 && <div className="mt-3 space-y-3">
-                          {post.comments.map((comment) => <div key={comment.id} className="rounded-xl bg-[#f7f7f3] p-3">
-                            <p className="text-xs font-bold text-[#174f40]">{comment.authorName}</p>
-                            <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-black/70">{comment.body}</p>
-                          </div>)}
-                        </div>}
-                        <form onSubmit={(event) => void handleComment(event, post.id)} className="mt-3 flex flex-col gap-2">
-                          <textarea value={commentDrafts[post.id] ?? ""} onChange={(event) => setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))} rows={2} maxLength={2000} required placeholder="Bu paylaşıma yorum yaz..." className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#174f40]" />
-                          <button disabled={commentSaving === post.id || !(commentDrafts[post.id] ?? "").trim()} type="submit" className="self-end rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
-                            {commentSaving === post.id ? "Gönderiliyor..." : "Yorum yap"}
+                  {posts.map((post) => {
+                    const mediaUrl = post.media_path
+                      ? supabase.storage.from("community-media").getPublicUrl(post.media_path).data.publicUrl
+                      : null;
+                    return (
+                      <article key={post.id} className="rounded-3xl border border-black/5 bg-white p-5 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#174f40]">{post.categoryName}</span>
+                          <time className="text-xs text-black/40">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(post.created_at))}</time>
+                        </div>
+                        <h3 className="mt-4 text-lg font-extrabold">{post.title}</h3>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-black/65">{post.body}</p>
+                        {mediaUrl && post.media_type === "image" && <img src={mediaUrl} alt={post.title} loading="lazy" className="mt-4 max-h-[480px] w-full rounded-2xl bg-black/5 object-contain" />}
+                        {mediaUrl && post.media_type === "video" && <video src={mediaUrl} controls preload="metadata" className="mt-4 max-h-[480px] w-full rounded-2xl bg-black" />}
+                        {(post.city || post.route_label) && <p className="mt-4 text-xs font-semibold text-[#174f40]">{[post.city, post.route_label].filter(Boolean).join(" · ")}</p>}
+                        <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-3 text-xs font-semibold text-black/45">
+                          <span>{post.authorName}</span>
+                          <button type="button" onClick={() => void handleLike(post)} className={`rounded-full px-3 py-2 text-sm font-bold transition ${post.likedByMe ? "bg-[#eaf5c9] text-[#174f40]" : "bg-[#f5f4ef] text-black/65 hover:bg-[#eaf5c9]"}`} aria-pressed={post.likedByMe}>
+                            {post.likedByMe ? "♥ Beğendin" : "♡ Beğen"} · {post.likeCount}
                           </button>
-                        </form>
-                      </div>
-                    </article>
-                  ))}
+                        </div>
+                        <div className="mt-4 border-t border-black/5 pt-4">
+                          <h4 className="text-sm font-extrabold">Yorumlar ({post.comments.length})</h4>
+                          {post.comments.length > 0 && <div className="mt-3 space-y-3">
+                            {post.comments.map((comment) => <div key={comment.id} className="rounded-xl bg-[#f7f7f3] p-3">
+                              <p className="text-xs font-bold text-[#174f40]">{comment.authorName}</p>
+                              <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-black/70">{comment.body}</p>
+                            </div>)}
+                          </div>}
+                          <form onSubmit={(event) => void handleComment(event, post.id)} className="mt-3 flex flex-col gap-2">
+                            <textarea value={commentDrafts[post.id] ?? ""} onChange={(event) => setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))} rows={2} maxLength={2000} required placeholder="Bu paylaşıma yorum yaz..." className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#174f40]" />
+                            <button disabled={commentSaving === post.id || !(commentDrafts[post.id] ?? "").trim()} type="submit" className="self-end rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                              {commentSaving === post.id ? "Gönderiliyor..." : "Yorum yap"}
+                            </button>
+                          </form>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>
