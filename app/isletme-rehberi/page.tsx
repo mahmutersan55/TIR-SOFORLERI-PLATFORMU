@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
+import { parseBusinessPhones } from "@/lib/business-phones";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Category = { id: string; name: string; slug: string };
@@ -118,6 +119,7 @@ export default function BusinessDirectoryPage() {
               {visibleBusinesses.map((business) => {
                 const businessReviews = reviews.filter((review) => review.business_id === business.id);
                 const average = businessReviews.length ? businessReviews.reduce((sum, review) => sum + review.rating, 0) / businessReviews.length : null;
+                const phoneContacts = parseBusinessPhones(business.phone);
                 return (
                   <article key={business.id} className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm">
                     <span className="inline-flex rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#174f40]">{categoryNames.get(business.category_id) ?? "İşletme"}</span>
@@ -130,7 +132,7 @@ export default function BusinessDirectoryPage() {
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Link href={"/isletme-rehberi/" + business.id} className="rounded-full bg-[#174f40] px-4 py-2 text-xs font-bold text-white">Detayları gör</Link>
-                      {business.phone && <a href={"tel:" + business.phone} className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Ara</a>}
+                      {phoneContacts.map((contact) => <a key={contact.href + contact.label} href={contact.href} className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">{contact.label ? contact.label + " ara" : "Ara"}</a>)}
                       {business.website && <a href={business.website} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-4 py-2 text-xs font-bold text-[#174f40]">Web sitesi</a>}
                       <a
                         href={business.latitude !== null && business.longitude !== null
