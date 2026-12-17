@@ -264,3 +264,18 @@ using (reporter_id = (select auth.uid()) or public.is_yoldas_staff());
 
 -- No client-side insert/update/delete policy is intentionally provided for
 -- profiles, business records, categories, or moderation status.
+
+-- API role grants: allow the website to use the tables, while RLS policies
+-- continue to decide which rows each visitor/member may access.
+grant usage on schema public to anon, authenticated;
+
+grant select on public.post_categories, public.posts, public.comments,
+  public.business_categories, public.businesses, public.business_reviews
+to anon, authenticated;
+
+grant select on public.profiles to authenticated;
+
+grant insert, update, delete on public.posts to authenticated;
+grant insert, delete on public.comments to authenticated;
+grant insert on public.business_reviews to authenticated;
+grant insert, select on public.reports to authenticated;
