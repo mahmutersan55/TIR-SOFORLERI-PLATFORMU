@@ -72,14 +72,14 @@ export default function BusinessDetailPage() {
     }
     setSaving(true);
     const supabase = getSupabaseBrowserClient();
-    const { error: insertError } = await supabase.from("business_reviews").upsert({
+    const { error: insertError } = await supabase.from("business_reviews").insert({
       business_id: businessId,
       author_id: userId,
       rating: Number(rating),
       body: reviewBody.trim() || null
-    }, { onConflict: "business_id,author_id" });
+    });
     if (insertError) {
-      setError(insertError.message.includes("duplicate") ? "Bu işletmeyi zaten değerlendirmişsin." : "Değerlendirme kaydedilemedi. " + insertError.message);
+      setError(insertError.code === "23505" ? "Bu işletmeyi zaten değerlendirmişsin. Her üye bir işletmeye bir değerlendirme yazabilir." : "Değerlendirme kaydedilemedi. " + insertError.message);
     } else {
       setReviewBody("");
       setNotice("Değerlendirmen kaydedildi. Teşekkürler!");
