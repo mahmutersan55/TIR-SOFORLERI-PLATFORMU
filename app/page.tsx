@@ -42,8 +42,8 @@ export default function Home() {
             <a className="transition hover:text-forest" href="#nasil-calisir">Nasıl çalışır?</a>
           </nav>
           <div className="flex items-center gap-2">
-            <a href="#giris" className="hidden rounded-full px-4 py-2.5 text-sm font-bold text-forest sm:inline-flex">Giriş yap</a>
-            <a href="#uye-ol" className="rounded-full bg-forest px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-ink">Üye ol</a>
+            <a href="/auth?mode=login" className="hidden rounded-full px-4 py-2.5 text-sm font-bold text-forest sm:inline-flex">Giriş yap</a>
+            <a href="/auth?mode=signup" className="rounded-full bg-forest px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-ink">Üye ol</a>
           </div>
         </div>
       </header>
@@ -124,7 +124,7 @@ export default function Home() {
             <p className="text-xs font-black uppercase tracking-[0.2em] text-forest">Şoförden şoföre</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Yolun bilgisi, yolda paylaşılır.</h2>
             <p className="mt-4 text-sm leading-7 text-ink/60">Güzergâh notlarını, tavsiyelerini ve tecrübelerini paylaşabileceğin bir topluluk alanı. İlk aşamada örnek görünüm olarak hazırlanmıştır.</p>
-            <a href="#uye-ol" className="mt-7 inline-flex rounded-full bg-forest px-6 py-3 font-bold text-white transition hover:bg-ink">Topluluğa katıl</a>
+            <a href="/auth?mode=signup" className="mt-7 inline-flex rounded-full bg-forest px-6 py-3 font-bold text-white transition hover:bg-ink">Topluluğa katıl</a>
           </div>
           <div className="space-y-4">
             {samplePosts.map((post) => (
