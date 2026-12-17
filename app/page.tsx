@@ -1,4 +1,5 @@
 import SiteHeader from "@/components/site-header";
+import CommunityJoinButton from "@/components/community-join-button";
 
 const categories = [
   { icon: "🅿️", title: "Tır parkı", detail: "Park ve dinlenme alanları" },
@@ -107,7 +108,7 @@ export default function Home() {
             <p className="text-xs font-black uppercase tracking-[0.2em] text-forest">Şoförden şoföre</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Yolun bilgisi, yolda paylaşılır.</h2>
             <p className="mt-4 text-sm leading-7 text-ink/60">Güzergâh notlarını, tavsiyelerini ve tecrübelerini paylaşabileceğin bir topluluk alanı. İlk aşamada örnek görünüm olarak hazırlanmıştır.</p>
-            <a href="/auth?mode=signup" className="mt-7 inline-flex rounded-full bg-forest px-6 py-3 font-bold text-white transition hover:bg-ink">Topluluğa katıl</a>
+            <CommunityJoinButton />
           </div>
           <div className="space-y-4">
             {samplePosts.map((post) => (
