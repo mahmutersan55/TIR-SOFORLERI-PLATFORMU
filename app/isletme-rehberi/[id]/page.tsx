@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import SiteHeader from "@/components/site-header";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { parseBusinessPhones } from "@/lib/business-phones";
 
 type Business = {
   id: string; name: string; description: string | null; city: string;
@@ -89,6 +90,7 @@ export default function BusinessDetailPage() {
   }
 
   const average = reviews.length ? reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length : null;
+  const phoneContacts = parseBusinessPhones(business?.phone);
   const mapUrl = business
     ? business.latitude !== null && business.longitude !== null
       ? "https://www.openstreetmap.org/?mlat=" + business.latitude + "&mlon=" + business.longitude + "#map=16/" + business.latitude + "/" + business.longitude
@@ -119,7 +121,7 @@ export default function BusinessDetailPage() {
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wide text-black/45">Telefon</p>
-                  {business.phone ? <a href={"tel:" + business.phone} className="mt-2 inline-block text-sm font-bold text-[#174f40]">{business.phone}</a> : <p className="mt-2 text-sm text-black/55">Telefon bilgisi eklenmemiş.</p>}
+                  {phoneContacts.length ? <div className="mt-2 space-y-2">{phoneContacts.map((contact) => <a key={contact.href + contact.label} href={contact.href} className="block text-sm font-bold text-[#174f40]">{contact.label ? contact.label + " · " : ""}{contact.number}</a>)}</div> : <p className="mt-2 text-sm text-black/55">Telefon bilgisi eklenmemiş.</p>}
                 </div>
                 {business.website && <div>
                   <p className="text-xs font-bold uppercase tracking-wide text-black/45">İnternet sitesi</p>
@@ -127,7 +129,7 @@ export default function BusinessDetailPage() {
                 </div>}
               </div>
               <div className="mt-7 flex flex-wrap gap-3">
-                {business.phone && <a href={"tel:" + business.phone} className="rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white">İşletmeyi ara</a>}
+                {phoneContacts.map((contact) => <a key={contact.href + contact.label} href={contact.href} className="rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white">{contact.label ? contact.label + " ara" : "İşletmeyi ara"}</a>)}
                 <a href={mapUrl} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-6 py-3 text-sm font-bold text-[#174f40]">Haritada gör / yol tarifi</a>
               </div>
             </div>
