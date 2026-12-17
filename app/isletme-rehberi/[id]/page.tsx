@@ -149,7 +149,11 @@ export default function BusinessDetailPage() {
                   </label>
                   {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
                   {notice && <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
-                  <button disabled={saving} className="mt-4 rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white disabled:opacity-50">{saving ? "Kaydediliyor..." : userId ? "Değerlendirmeyi gönder" : "Giriş yaparak değerlendir"}</button>
+                  {userId ? (
+                    <button disabled={saving} className="mt-4 rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white disabled:opacity-50">{saving ? "Kaydediliyor..." : "Değerlendirmeyi gönder"}</button>
+                  ) : (
+                    <Link href="/auth" className="mt-4 inline-flex rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white">Giriş yap</Link>
+                  )}
                   {!userId && <p className="mt-2 text-xs text-black/45">Yorum göndermek için hesabına giriş yapmalısın.</p>}
                 </form>
               </section>
