@@ -1,0 +1,165 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import SiteHeader from "@/components/site-header";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+type Profile = { id: string; display_name: string; city: string | null; role: "member" | "moderator" | "admin"; created_at: string };
+type Business = { id: string; name: string; city: string; district: string | null; address: string | null; phone: string | null; verification_status: "pending" | "verified" | "rejected"; created_at: string };
+type Post = { id: string; title: string; body: string; status: "draft" | "published" | "hidden"; created_at: string; author_id: string };
+type Report = { id: string; target_type: string; target_id: string; reason: string; status: "open" | "reviewed" | "dismissed"; created_at: string; reporter_id: string };
+
+const panelClass = "rounded-3xl border border-black/5 bg-white p-5 shadow-sm sm:p-6";
+const buttonClass = "rounded-full px-4 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40";
+
+export default function AdminPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [tab, setTab] = useState<"businesses" | "posts" | "members" | "reports">("businesses");
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadData = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError("");
+    const supabase = getSupabaseBrowserClient();
+    const [profileResult, businessResult, postResult, reportResult] = await Promise.all([
+      supabase.from("profiles").select("id,display_name,city,role,created_at").order("created_at", { ascending: false }).limit(200),
+      supabase.from("businesses").select("id,name,city,district,address,phone,verification_status,created_at").order("created_at", { ascending: false }).limit(200),
+      supabase.from("posts").select("id,title,body,status,created_at,author_id").order("created_at", { ascending: false }).limit(200),
+      supabase.from("reports").select("id,target_type,target_id,reason,status,created_at,reporter_id").order("created_at", { ascending: false }).limit(200)
+    ]);
+    const failed = profileResult.error || businessResult.error || postResult.error || reportResult.error;
+    if (failed) {
+      setError("Yönetim verileri alınamadı. Supabase yönetici izinleri henüz uygulanmamış olabilir. Ayrıntı: " + failed.message);
+    } else {
+      setProfiles((profileResult.data ?? []) as Profile[]);
+      setBusinesses((businessResult.data ?? []) as Business[]);
+      setPosts((postResult.data ?? []) as Post[]);
+      setReports((reportResult.data ?? []) as Report[]);
+    }
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase.auth.getUser().then(async ({ data, error: authError }) => {
+      if (!active) return;
+      if (authError || !data.user) {
+        router.replace("/auth?mode=login");
+        return;
+      }
+      setUser(data.user);
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+      if (!active) return;
+      setChecking(false);
+      if (profileError || profile?.role !== "admin") {
+        setAuthorized(false);
+        return;
+      }
+      setAuthorized(true);
+    });
+    return () => { active = false; };
+  }, [router]);
+
+  useEffect(() => {
+    if (authorized && user) void loadData();
+  }, [authorized, user, loadData]);
+
+  async function updateBusiness(id: string, status: Business["verification_status"]) {
+    setBusyId(id); setError(""); setNotice("");
+    const { error: updateError } = await getSupabaseBrowserClient().from("businesses").update({ verification_status: status }).eq("id", id);
+    if (updateError) setError("İşletme güncellenemedi: " + updateError.message);
+    else { setNotice("İşletme durumu güncellendi."); await loadData(); }
+    setBusyId("");
+  }
+
+  async function updatePost(id: string, status: Post["status"]) {
+    setBusyId(id); setError(""); setNotice("");
+    const { error: updateError } = await getSupabaseBrowserClient().from("posts").update({ status }).eq("id", id);
+    if (updateError) setError("Paylaşım güncellenemedi: " + updateError.message);
+    else { setNotice("Paylaşım durumu güncellendi."); await loadData(); }
+    setBusyId("");
+  }
+
+  async function updateMember(profile: Profile, role: Profile["role"]) {
+    if (profile.id === user?.id) { setError("Kendi yönetici yetkini bu ekrandan değiştiremezsin."); return; }
+    setBusyId(profile.id); setError(""); setNotice("");
+    const { error: updateError } = await getSupabaseBrowserClient().from("profiles").update({ role }).eq("id", profile.id);
+    if (updateError) setError("Üye rolü değiştirilemedi: " + updateError.message);
+    else { setNotice("Üye yetkisi güncellendi."); await loadData(); }
+    setBusyId("");
+  }
+
+  async function updateReport(id: string, status: Report["status"]) {
+    setBusyId(id); setError(""); setNotice("");
+    const { error: updateError } = await getSupabaseBrowserClient().from("reports").update({ status }).eq("id", id);
+    if (updateError) setError("Şikâyet güncellenemedi: " + updateError.message);
+    else { setNotice("Şikâyet durumu güncellendi."); await loadData(); }
+    setBusyId("");
+  }
+
+  if (checking) return <main className="min-h-screen bg-[#f5f4ef]"><SiteHeader /><p className="mx-auto max-w-5xl px-5 py-20 text-sm text-[#174f40]">Yönetici yetkin kontrol ediliyor...</p></main>;
+  if (!authorized) return <main className="min-h-screen bg-[#f5f4ef]"><SiteHeader /><section className="mx-auto max-w-2xl px-5 py-20"><div className={panelClass}><h1 className="text-2xl font-black">Bu alan yöneticilere özel.</h1><p className="mt-3 text-sm leading-6 text-black/60">Bu hesabın yönetici yetkisi bulunmuyor. Yanlışlık olduğunu düşünüyorsan site yöneticisiyle görüş.</p><Link href="/" className="mt-6 inline-flex rounded-full bg-[#174f40] px-5 py-3 text-sm font-bold text-white">Ana sayfaya dön</Link></div></section></main>;
+
+  const tabs = [
+    { id: "businesses" as const, label: "İşletmeler", count: businesses.filter((item) => item.verification_status === "pending").length },
+    { id: "posts" as const, label: "Paylaşımlar", count: posts.filter((item) => item.status === "published").length },
+    { id: "members" as const, label: "Üyeler", count: profiles.length },
+    { id: "reports" as const, label: "Şikâyetler", count: reports.filter((item) => item.status === "open").length }
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#f5f4ef] text-[#17211f]">
+      <SiteHeader />
+      <section className="mx-auto max-w-7xl px-5 py-9 sm:py-12">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div><p className="text-xs font-black uppercase tracking-[0.2em] text-[#174f40]">Yoldaş kontrol merkezi</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Yönetici paneli</h1><p className="mt-2 text-sm text-black/55">İşletmeleri, paylaşımları, üyeleri ve bildirimleri buradan yönet.</p></div>
+          <button type="button" onClick={() => void loadData()} className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-bold text-[#174f40]">↻ Yenile</button>
+        </div>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Bekleyen işletme", businesses.filter((item) => item.verification_status === "pending").length],
+            ["Yayındaki paylaşım", posts.filter((item) => item.status === "published").length],
+            ["Toplam üye", profiles.length],
+            ["Açık şikâyet", reports.filter((item) => item.status === "open").length]
+          ].map(([label, value]) => <div key={label} className={panelClass}><p className="text-sm font-semibold text-black/50">{label}</p><p className="mt-2 text-3xl font-black text-[#174f40]">{value}</p></div>)}
+        </div>
+
+        {error && <p role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+        {notice && <p role="status" className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</p>}
+
+        <div className="mt-8 flex flex-wrap gap-2">
+          {tabs.map((item) => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={buttonClass + " " + (tab === item.id ? "bg-[#174f40] text-white" : "border border-black/10 bg-white text-[#174f40]")}>{item.label} <span className="ml-1 opacity-70">({item.count})</span></button>)}
+        </div>
+
+        {loading ? <p className="py-12 text-sm text-black/50">Yönetim kayıtları yükleniyor...</p> : (
+          <div className="mt-4 space-y-3">
+            {tab === "businesses" && (businesses.length ? businesses.map((item) => <article key={item.id} className={panelClass}><div className="flex flex-col justify-between gap-4 md:flex-row md:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-extrabold">{item.name}</h2><span className="rounded-full bg-[#f1f2eb] px-3 py-1 text-[10px] font-black uppercase">{item.verification_status === "pending" ? "Onay bekliyor" : item.verification_status === "verified" ? "Yayında" : "Reddedildi"}</span></div><p className="mt-1 text-sm text-black/55">{[item.district, item.city].filter(Boolean).join(", ")} · {item.address ?? "Adres belirtilmemiş"}</p>{item.phone && <p className="mt-1 text-sm text-black/55">Telefon: {item.phone}</p>}</div><div className="flex flex-wrap gap-2">{item.verification_status !== "verified" && <button disabled={busyId === item.id} onClick={() => void updateBusiness(item.id, "verified")} className={buttonClass + " bg-[#174f40] text-white"}>Yayınla</button>}{item.verification_status !== "rejected" && <button disabled={busyId === item.id} onClick={() => void updateBusiness(item.id, "rejected")} className={buttonClass + " border border-red-200 text-red-700"}>Reddet</button>}{item.verification_status !== "pending" && <button disabled={busyId === item.id} onClick={() => void updateBusiness(item.id, "pending")} className={buttonClass + " border border-black/10"}>Beklemeye al</button>}</div></div></article>) : <p className={panelClass}>Henüz işletme kaydı yok.</p>)}
+
+            {tab === "posts" && (posts.length ? posts.map((item) => <article key={item.id} className={panelClass}><div className="flex flex-col justify-between gap-4 md:flex-row md:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-extrabold">{item.title}</h2><span className="rounded-full bg-[#f1f2eb] px-3 py-1 text-[10px] font-black uppercase">{item.status === "published" ? "Yayında" : item.status === "hidden" ? "Gizli" : "Taslak"}</span></div><p className="mt-2 line-clamp-2 text-sm text-black/55">{item.body}</p><p className="mt-1 text-xs text-black/40">{new Date(item.created_at).toLocaleString("tr-TR")}</p></div><div className="flex flex-wrap gap-2">{item.status !== "hidden" && <button disabled={busyId === item.id} onClick={() => void updatePost(item.id, "hidden")} className={buttonClass + " border border-red-200 text-red-700"}>Gizle</button>}{item.status !== "published" && <button disabled={busyId === item.id} onClick={() => void updatePost(item.id, "published")} className={buttonClass + " bg-[#174f40] text-white"}>Yayınla</button>}</div></div></article>) : <p className={panelClass}>Henüz paylaşım yok.</p>)}
+
+            {tab === "members" && (profiles.length ? profiles.map((profile) => <article key={profile.id} className={panelClass}><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="font-extrabold">{profile.display_name || "İsimsiz üye"} {profile.id === user?.id && <span className="text-xs font-semibold text-[#174f40]">(Sen)</span>}</h2><p className="mt-1 text-sm text-black/50">{profile.city || "Şehir belirtilmemiş"} · {new Date(profile.created_at).toLocaleDateString("tr-TR")}</p></div><div className="flex items-center gap-3"><span className="text-xs font-bold text-black/50">Yetki</span><select aria-label={profile.display_name + " yetkisi"} disabled={busyId === profile.id || profile.id === user?.id} value={profile.role} onChange={(event) => void updateMember(profile, event.target.value as Profile["role"])} className="rounded-xl border border-black/10 bg-white px-3 py-2 text-sm"><option value="member">Üye</option><option value="moderator">Moderatör</option><option value="admin">Yönetici</option></select></div></div></article>) : <p className={panelClass}>Henüz üye yok.</p>)}
+
+            {tab === "reports" && (reports.length ? reports.map((report) => <article key={report.id} className={panelClass}><div className="flex flex-col justify-between gap-4 md:flex-row md:items-center"><div><div className="flex flex-wrap items-center gap-2"><h2 className="font-extrabold">Bildirim: {report.target_type}</h2><span className="rounded-full bg-[#f1f2eb] px-3 py-1 text-[10px] font-black uppercase">{report.status === "open" ? "Açık" : report.status === "reviewed" ? "İncelendi" : "Kapatıldı"}</span></div><p className="mt-2 text-sm text-black/65">{report.reason}</p><p className="mt-1 break-all text-xs text-black/40">Kayıt: {report.target_id} · {new Date(report.created_at).toLocaleString("tr-TR")}</p></div><div className="flex flex-wrap gap-2"><button disabled={busyId === report.id} onClick={() => void updateReport(report.id, "reviewed")} className={buttonClass + " bg-[#174f40] text-white"}>İncelendi</button><button disabled={busyId === report.id} onClick={() => void updateReport(report.id, "dismissed")} className={buttonClass + " border border-black/10"}>Kapat</button><button disabled={busyId === report.id} onClick={() => void updateReport(report.id, "open")} className={buttonClass + " border border-black/10"}>Açık bırak</button></div></div></article>) : <p className={panelClass}>Henüz şikâyet bildirimi yok.</p>)}
+          </div>
+        )}
+        <p className="mt-8 text-xs leading-5 text-black/40">Güvenlik: Bu ekran, hesabının Supabase profilindeki admin rolünü kontrol eder. Veritabanı satır güvenliği (RLS) izin vermedikçe yönetim işlemleri yapılamaz.</p>
+      </section>
+    </main>
+  );
+}
