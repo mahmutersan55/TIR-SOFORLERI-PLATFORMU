@@ -70,12 +70,12 @@ export default function BusinessDirectoryPage() {
     return businesses.filter((business) => {
       const matchesCity = !city || business.city.toLocaleLowerCase("tr-TR").includes(city.toLocaleLowerCase("tr-TR"));
       const matchesCategory = categoryId === "all" || business.category_id === categoryId;
-      const haystack = [business.name, business.description ?? "", business.city, business.district ?? "", business.address ?? "", ...(business.service_types ?? []), business.phone ?? ""].join(" ").toLocaleLowerCase("tr-TR");
+      const categoryName = categories.find((category) => category.id === business.category_id)?.name ?? "";\n      const haystack = [business.name, categoryName, business.description ?? "", business.city, business.district ?? "", business.address ?? "", ...(business.service_types ?? []), business.phone ?? ""].join(" ").toLocaleLowerCase("tr-TR");
       const matchesTruckAccess = !truckAccessOnly || business.truck_access;
       const matchesTruckParking = !truckParkingOnly || business.truck_parking;
       return matchesCity && matchesCategory && matchesTruckAccess && matchesTruckParking && (!term || haystack.includes(term));
     });
-  }, [businesses, city, categoryId, search, truckAccessOnly, truckParkingOnly]);
+  }, [businesses, categories, city, categoryId, search, truckAccessOnly, truckParkingOnly]);
 
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
 
