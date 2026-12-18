@@ -93,7 +93,7 @@ export default function SiteHeader() {
           ) : user ? (
             <>
               {isAdmin && (
-                <Link href="/admin" className="rounded-full bg-[#eaf5c9] px-3 py-2 text-xs font-extrabold text-[#174f40]">
+                <Link href="/yonetim" className="rounded-full bg-[#eaf5c9] px-3 py-2 text-xs font-extrabold text-[#174f40]">
                   Yönetim
                 </Link>
               )}
