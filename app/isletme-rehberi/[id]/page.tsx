@@ -12,7 +12,7 @@ type Business = {
   district: string | null; address: string | null; latitude: number | null;
   longitude: number | null; phone: string | null; website: string | null;
   category_id: string; verification_status: string;
-  truck_access: boolean; truck_parking: boolean; shower_available: boolean; toilet_available: boolean; food_available: boolean; open_24_hours: boolean;
+  truck_access: boolean; truck_parking: boolean; shower_available: boolean; toilet_available: boolean; food_available: boolean; open_24_hours: boolean; service_types: string[]; working_hours: string | null;
 };
 type Review = {
   id: string; author_id: string; rating: number; body: string | null;
@@ -40,7 +40,7 @@ export default function BusinessDetailPage() {
     setError("");
     const supabase = getSupabaseBrowserClient();
     const [{ data: businessRow, error: businessError }, { data: reviewRows, error: reviewError }, { data: authData }] = await Promise.all([
-      supabase.from("businesses").select("id,name,description,city,district,address,latitude,longitude,phone,website,category_id,verification_status,truck_access,truck_parking,shower_available,toilet_available,food_available,open_24_hours").eq("id", businessId).eq("verification_status", "verified").maybeSingle(),
+      supabase.from("businesses").select("id,name,description,city,district,address,latitude,longitude,phone,website,category_id,verification_status,truck_access,truck_parking,shower_available,toilet_available,food_available,open_24_hours,service_types,working_hours").eq("id", businessId).eq("verification_status", "verified").maybeSingle(),
       supabase.from("business_reviews").select("id,author_id,rating,body,created_at,profiles(display_name)").eq("business_id", businessId).order("created_at", { ascending: false }),
       supabase.auth.getUser()
     ]);
@@ -132,6 +132,16 @@ export default function BusinessDetailPage() {
               <div className="mt-7 flex flex-wrap gap-3">
                 {phoneContacts.map((contact) => <a key={contact.href + contact.label} href={contact.href} className="rounded-full bg-[#174f40] px-6 py-3 text-sm font-bold text-white">{contact.label ? contact.label + " ara" : "İşletmeyi ara"}</a>)}
                 <a href={mapUrl} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 px-6 py-3 text-sm font-bold text-[#174f40]">Haritada gör / yol tarifi</a>
+              </div>
+              <div className="mt-7 grid gap-5 border-t border-black/5 pt-6 sm:grid-cols-2">
+                <div>
+                  <h2 className="text-lg font-extrabold">Sunulan hizmetler</h2>
+                  {business.service_types?.length ? <div className="mt-3 flex flex-wrap gap-2">{business.service_types.map((service) => <span key={service} className="rounded-full bg-[#eaf5c9] px-3 py-2 text-xs font-bold text-[#174f40]">{service}</span>)}</div> : <p className="mt-2 text-sm text-black/50">Hizmet bilgisi henüz eklenmemiş.</p>}
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold">Çalışma saatleri</h2>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-black/65">{business.working_hours || (business.open_24_hours ? "7 gün 24 saat açık" : "Çalışma saatleri henüz eklenmemiş.")}</p>
+                </div>
               </div>
               <div className="mt-7 border-t border-black/5 pt-6">
                 <h2 className="text-lg font-extrabold">Şoförlere sunulan imkânlar</h2>
