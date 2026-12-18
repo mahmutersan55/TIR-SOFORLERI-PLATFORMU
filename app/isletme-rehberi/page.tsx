@@ -32,6 +32,8 @@ export default function BusinessDirectoryPage() {
   const [city, setCity] = useState("");
   const [categoryId, setCategoryId] = useState("all");
   const [search, setSearch] = useState("");
+  const [truckAccessOnly, setTruckAccessOnly] = useState(false);
+  const [truckParkingOnly, setTruckParkingOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -68,10 +70,12 @@ export default function BusinessDirectoryPage() {
     return businesses.filter((business) => {
       const matchesCity = !city || business.city.toLocaleLowerCase("tr-TR").includes(city.toLocaleLowerCase("tr-TR"));
       const matchesCategory = categoryId === "all" || business.category_id === categoryId;
-      const haystack = [business.name, business.description ?? "", business.city, business.district ?? "", business.address ?? ""].join(" ").toLocaleLowerCase("tr-TR");
-      return matchesCity && matchesCategory && (!term || haystack.includes(term));
+      const haystack = [business.name, business.description ?? "", business.city, business.district ?? "", business.address ?? "", ...(business.service_types ?? []), business.phone ?? ""].join(" ").toLocaleLowerCase("tr-TR");
+      const matchesTruckAccess = !truckAccessOnly || business.truck_access;
+      const matchesTruckParking = !truckParkingOnly || business.truck_parking;
+      return matchesCity && matchesCategory && matchesTruckAccess && matchesTruckParking && (!term || haystack.includes(term));
     });
-  }, [businesses, city, categoryId, search]);
+  }, [businesses, city, categoryId, search, truckAccessOnly, truckParkingOnly]);
 
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
 
@@ -101,6 +105,16 @@ export default function BusinessDirectoryPage() {
           <label className="text-xs font-bold text-black/65">İşletme veya konum ara
             <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " mt-2"} placeholder="İsim, ilçe veya adres" />
           </label>
+          <div className="flex flex-wrap items-end gap-4 sm:col-span-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
+              <input type="checkbox" checked={truckAccessOnly} onChange={(event) => setTruckAccessOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
+              Tırla giriş mümkün
+            </label>
+            <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
+              <input type="checkbox" checked={truckParkingOnly} onChange={(event) => setTruckParkingOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
+              Tır park yeri var
+            </label>
+          </div>
         </div>
 
         {error && <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm leading-6 text-red-700">{error}</div>}
@@ -111,7 +125,7 @@ export default function BusinessDirectoryPage() {
             <span className="text-3xl" aria-hidden="true">📍</span>
             <h2 className="mt-4 text-xl font-extrabold">{businesses.length === 0 ? "Rehberin ilk işletmelerini bekliyoruz." : "Bu aramaya uygun işletme bulunamadı."}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-black/60">{businesses.length === 0 ? "İşletmeler doğrulandıktan sonra burada yayınlanacak. Böylece yanlış veya kontrol edilmemiş adresleri şoförlere göstermemiş olacağız." : "Şehir, kategori veya arama kelimesini değiştirerek tekrar deneyebilirsin."}</p>
-            {(city || categoryId !== "all" || search) && <button type="button" onClick={() => { setCity(""); setCategoryId("all"); setSearch(""); }} className="mt-5 rounded-full bg-[#174f40] px-5 py-3 text-sm font-bold text-white">Filtreleri temizle</button>}
+            {(city || categoryId !== "all" || search) && <button type="button" onClick={() => { setCity(""); setCategoryId("all"); setSearch(""); setTruckAccessOnly(false); setTruckParkingOnly(false); }} className="mt-5 rounded-full bg-[#174f40] px-5 py-3 text-sm font-bold text-white">Filtreleri temizle</button>}
           </div>
         ) : (
           <>
