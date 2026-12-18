@@ -82,7 +82,19 @@ Kullanıcı Samet (bilgisayar uzmanı arkadaş) ile güvenlik konusunu gündeme 
 - /yonetim yönetim paneli açılıyor (kullanıcı tarafından test edildi).
 - İşletme onayı, gönderi/üye moderasyonu için yönetim araçları.
 
-## 9. Sıradaki işler – öncelik sırası
+## 9. İkinci faz: canlı yayın, sohbet ve hediye ekonomisi
+Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; diğer üyelerin yayınlara katılıp izleyebilmesini, yorum/sohbet gönderebilmesini ve yayıncıya sanal hediye gönderebilmesini istiyor. Bu özellik TikTok benzeri bir topluluk ve gelir kanalı olarak düşünülüyor.
+- Bu özellik İKİNCİ FAZ kapsamındadır; ilk sürümün teslimini geciktirecek şekilde şimdi geliştirilmemeli.
+- Ancak ilk fazın mimarisi bu özelliğin sonradan eklenmesini kolaylaştırmalı. Şimdiden canlı yayın sağlayıcısına kilitlenme; yayın sağlayıcısı/stream altyapısı değiştirilebilir bir adaptör/servis katmanı tasarla.
+- Kullanıcı, yayın, katılımcı, sohbet mesajı, moderasyon olayı, sanal hediye, cüzdan/işlem defteri ve yayıncı kazançları kavramları ileride birbirinden ayrılmış veri modelleri olarak ele alınmalı. İleride para/hediye bakiyeleri yalnızca istemci tarafından değiştirilemez; tüm bakiye ve hediye hareketleri sunucu tarafında doğrulanmalı ve değiştirilemez işlem kaydıyla tutulmalı.
+- Gerçek para, satın alınan sanal para, hediye, yayıncı geliri, komisyon, iade/chargeback ve ödeme mutabakatı ayrı kavramlar olmalı. App Store / Google Play dijital ürün ve uygulama içi satın alma kuralları, vergi ve ödeme mevzuatı yayına alınmadan önce güncel kaynaklardan incelenmeli.
+- Canlı yayın altyapısı; düşük gecikmeli video dağıtımı, eşzamanlı izleyici, chat/realtime mesajlaşma, ölçek, bant genişliği ve maliyet kontrolü açısından ayrı değerlendirilmelidir. Canlı video, normal Supabase Storage'a video dosyası yüklemek gibi tasarlanmamalı; uygun canlı yayın/streaming hizmeti seçilmeli.
+- Güvenlik ve moderasyon ilk günden tasarlanmalı: yayın açma yetkisi/hesap uygunluğu, şikâyet etme, engelleme, susturma, yayın sonlandırma, sohbet yavaşlatma, spam ve kötüye kullanım tespiti, yönetici moderasyon kayıtları, yaş/uygunluk ve kullanıcı güvenliği.
+- Sürücü güvenliği kritik: araç hareket hâlindeyken sürücünün ekrana dokunmasını, yorum okumasını, hediye/sohbet yönetmesini veya canlı yayın ayarlarıyla uğraşmasını teşvik eden hiçbir akış tasarlanmamalı. Yayın başlatma ve kontrol işlemleri araç dururken yapılmalı; hareket hâlindeki sürücünün etkileşimini sınırlayan güvenli kullanım yaklaşımı, sesli/eller serbest seçenekler ve mevzuata uygunluk değerlendirilmelidir. Sürücü dikkatini dağıtmama ilkesi ürün tasarımının zorunlu koşuludur.
+- İlk fazda yapılacak hazırlıklar: kullanıcı kimliği ve rol modeli, içerik/moderasyon yetkileri, raporlama ve engelleme altyapısı, API sınırları, realtime ihtiyaçlarını dikkate alan veri tasarımı, ölçeklenebilir medya depolama yaklaşımı ve olay kayıtları. Canlı yayın/hediye özelliği henüz uygulanmış değildir.
+- İkinci faz başlamadan önce ayrı teknik tasarım, sağlayıcı/fiyat araştırması, güvenlik/mahremiyet değerlendirmesi, maliyet ve gelir modeli, mağaza kuralları ve moderasyon operasyon planı hazırlanmalı.
+
+## 10. Sıradaki işler – öncelik sırası
 1. Son GitHub commitlerinin Vercel build/deploy durumunu kontrol et; başarısızsa sebebini düzelt.
 2. Next.js 15.5.31 sürümünün mevcut güvenlik durumunu resmi kaynaklardan doğrula; güvenlik yamalarını ve React/Node uyumluluğunu kontrol et.
 3. package-lock.json oluştur, bağımlılık kurulumunu tekrarlanabilir hâle getir; npm audit ve uygun güvenlik kontrollerini çalıştır.
@@ -91,9 +103,11 @@ Kullanıcı Samet (bilgisayar uzmanı arkadaş) ile güvenlik konusunu gündeme 
 6. Supabase RLS, Auth, Storage ve admin yetkileri için güvenlik denetimi yap.
 7. Sunucu tarafı brute-force/rate limiting ve hesap güvenliği korumalarını geliştir.
 8. CAPTCHA/MFA yönetim ayarlarını gerçek backend/Auth entegrasyonuyla tasarla ve uygula; varsayılan kapalı.
-9. SEO, erişilebilirlik, mobil kullanılabilirlik, performans, hata izleme ve yedekleme planını geliştir.
-10. Proje adı ve domain seçeneklerini araştır; isim kesinleşince tutarlı şekilde değiştir.
-11. Kullanıcı/işletme dönüşleri ve trafik oluştuğunda VPS/Dedicated sağlayıcılarını ve maliyeti karşılaştır.
+9. İlk faz mimarisinde ikinci faz canlı yayın/sohbet/hediye sistemine zemin olacak yetki, moderasyon, raporlama, API ve veri ayrımlarını gereğinden fazla karmaşıklaştırmadan hazırla.
+10. SEO, erişilebilirlik, mobil kullanılabilirlik, performans, hata izleme ve yedekleme planını geliştir.
+11. Proje adı ve domain seçeneklerini araştır; isim kesinleşince tutarlı şekilde değiştir.
+12. İkinci fazda canlı yayın, sohbet ve hediye ekonomisi için ayrı tasarım ve uygulama planı çıkar.
+13. Kullanıcı/işletme dönüşleri ve trafik oluştuğunda VPS/Dedicated sağlayıcılarını ve maliyeti karşılaştır.
 
-## 10. Temel çalışma ilkesi
-Önce çalışan ücretsiz sürümü güvenli, güncel ve kullanılabilir hâle getir. Her değişikliği küçük parçalara ayır, kaydet, build/deploy sonucunu kontrol et ve kullanıcı testiyle doğrula. Ücretli altyapıya yalnızca gerçek ihtiyaç ortaya çıktığında geç.
+## 11. Temel çalışma ilkesi
+Önce çalışan ücretsiz sürümü güvenli, güncel ve kullanılabilir hâle getir. Her değişikliği küçük parçalara ayır, kaydet, build/deploy sonucunu kontrol et ve kullanıcı testiyle doğrula. Ücretli altyapıya yalnızca gerçek ihtiyaç ortaya çıktığında geç. İkinci faz canlı yayın/hediye özelliklerini bugünden hesaba kat, ancak ilk fazı gereksiz yere büyütme.
