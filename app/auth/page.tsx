@@ -42,9 +42,18 @@ export default function AuthPage() {
     try {
       const supabase = getSupabaseBrowserClient();
 
+      const normalizedEmail = email.trim().toLowerCase();
       if (mode === "signup") {
+        if (password.length < 12) {
+          setError("Şifren en az 12 karakter olmalı. Uzun ve başka yerde kullanmadığın bir parola seç.");
+          return;
+        }
+        if (name.trim().length < 2 || name.trim().length > 80) {
+          setError("Adın 2 ile 80 karakter arasında olmalı.");
+          return;
+        }
         const { data, error: authError } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: {
             data: { full_name: name.trim() },
@@ -61,13 +70,16 @@ export default function AuthPage() {
 
         setMessage("Kayıt isteğin alındı. E-posta adresine gelen doğrulama bağlantısını kontrol et.");
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-        if (authError) throw authError;
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+        if (authError) {
+          setError("E-posta veya şifre hatalı ya da giriş geçici olarak sınırlandırıldı. Bilgilerini kontrol edip tekrar dene.");
+          return;
+        }
         window.location.href = "/";
         return;
       }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Bir sorun oluştu. Lütfen tekrar dene.");
+    } catch {
+      setError(mode === "login" ? "E-posta veya şifre hatalı ya da giriş geçici olarak sınırlandırıldı. Bilgilerini kontrol edip tekrar dene." : "Kayıt şu anda tamamlanamadı. Bilgilerini kontrol edip tekrar dene.");
     } finally {
       setBusy(false);
     }
@@ -100,16 +112,16 @@ export default function AuthPage() {
             {mode === "signup" && (
               <label className="block text-sm font-bold">
                 Adın
-                <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder="Adını yaz" />
+                <input required minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder="Adını yaz" />
               </label>
             )}
             <label className="block text-sm font-bold">
               E-posta
-              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder="ornek@eposta.com" />
+              <input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder="ornek@eposta.com" />
             </label>
             <label className="block text-sm font-bold">
               Şifre
-              <input required type="password" minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder="En az 6 karakter" />
+              <input required type="password" minLength={mode === "signup" ? 12 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#174f40]" placeholder={mode === "signup" ? "En az 12 karakter" : "Şifren"} />
             </label>
 
             {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -120,7 +132,7 @@ export default function AuthPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs leading-5 text-black/45">Hesap oluşturarak Yoldaş topluluğuna katılırsın. Şifren güvenli biçimde Supabase tarafından yönetilir.</p>
+          <p className="mt-6 text-center text-xs leading-5 text-black/45">Hesap oluşturarak Yoldaş topluluğuna katılırsın. Şifren Supabase tarafından yönetilir. Yeni hesaplar için en az 12 karakterli parola gerekir.</p>
         </section>
         <Link href="/" className="mt-6 block text-center text-sm font-bold text-[#174f40]">← Ana sayfaya dön</Link>
       </div>
