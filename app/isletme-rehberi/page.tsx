@@ -22,6 +22,15 @@ type Business = {
   truck_access: boolean; truck_parking: boolean; shower_available: boolean; toilet_available: boolean; food_available: boolean; open_24_hours: boolean; service_types: string[]; working_hours: string | null;
 };
 type Review = { business_id: string; rating: number };
+type UserLocation = { latitude: number; longitude: number };
+
+function distanceKm(from: UserLocation, to: UserLocation) {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const dLat = radians(to.latitude - from.latitude);
+  const dLon = radians(to.longitude - from.longitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 const fieldClass = "w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#174f40]";
 
@@ -34,6 +43,9 @@ export default function BusinessDirectoryPage() {
   const [search, setSearch] = useState("");
   const [truckAccessOnly, setTruckAccessOnly] = useState(false);
   const [truckParkingOnly, setTruckParkingOnly] = useState(false);
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -65,9 +77,30 @@ export default function BusinessDirectoryPage() {
 
   useEffect(() => { void loadDirectory(); }, [loadDirectory]);
 
+  const findNearbyBusinesses = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage("Bu tarayıcı konum bilgisini desteklemiyor.");
+      return;
+    }
+    setLocating(true);
+    setLocationMessage("Konumunuz alınıyor...");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocationMessage("Yakın işletmeler mesafeye göre sıralandı.");
+        setLocating(false);
+      },
+      (geoError) => {
+        setLocationMessage(geoError.code === geoError.PERMISSION_DENIED ? "Konum izni verilmedi. Tarayıcı ayarlarından konum izni verebilirsiniz." : "Konum alınamadı. Lütfen tekrar deneyin.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  };
+
   const visibleBusinesses = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("tr-TR");
-    return businesses.filter((business) => {
+    const filtered = businesses.filter((business) => {
       const matchesCity = !city || business.city.toLocaleLowerCase("tr-TR").includes(city.toLocaleLowerCase("tr-TR"));
       const matchesCategory = categoryId === "all" || business.category_id === categoryId;
       const categoryName = categories.find((category) => category.id === business.category_id)?.name ?? "";
@@ -76,7 +109,13 @@ export default function BusinessDirectoryPage() {
       const matchesTruckParking = !truckParkingOnly || business.truck_parking;
       return matchesCity && matchesCategory && matchesTruckAccess && matchesTruckParking && (!term || haystack.includes(term));
     });
-  }, [businesses, categories, city, categoryId, search, truckAccessOnly, truckParkingOnly]);
+    if (!userLocation) return filtered;
+    return [...filtered].sort((a, b) => {
+      const distanceA = a.latitude !== null && a.longitude !== null ? distanceKm(userLocation, { latitude: a.latitude, longitude: a.longitude }) : Number.POSITIVE_INFINITY;
+      const distanceB = b.latitude !== null && b.longitude !== null ? distanceKm(userLocation, { latitude: b.latitude, longitude: b.longitude }) : Number.POSITIVE_INFINITY;
+      return distanceA - distanceB;
+    });
+  }, [businesses, categories, city, categoryId, search, truckAccessOnly, truckParkingOnly, userLocation]);
 
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
 
@@ -90,7 +129,10 @@ export default function BusinessDirectoryPage() {
             <h1 className="text-3xl font-black sm:text-4xl">İşletme rehberi</h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">Tır parklarını, dinlenme tesislerini, lastikçileri, servisleri ve yol üzerindeki diğer ihtiyaç noktalarını keşfet.</p>
           </div>
-          <button type="button" onClick={() => void loadDirectory()} className="rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-bold text-[#174f40] hover:bg-[#f9faf7]">Yenile</button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={findNearbyBusinesses} disabled={locating} className="rounded-full bg-[#174f40] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#103b30] disabled:opacity-60">{locating ? "Konum alınıyor..." : userLocation ? "Konumumu güncelle" : "📍 Yakınımdaki işletmeler"}</button>
+            <button type="button" onClick={() => void loadDirectory()} className="rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-bold text-[#174f40] hover:bg-[#f9faf7]">Yenile</button>
+          </div>
         </div>
 
         <div className="mt-8 grid gap-3 rounded-3xl border border-black/5 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5">
@@ -118,6 +160,7 @@ export default function BusinessDirectoryPage() {
           </div>
         </div>
 
+        {locationMessage && <p className="mt-3 text-sm text-[#174f40]" role="status">{locationMessage}</p>}
         {error && <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm leading-6 text-red-700">{error}</div>}
         {loading ? (
           <p className="mt-8 text-sm text-black/50">İşletmeler yükleniyor...</p>
@@ -136,11 +179,13 @@ export default function BusinessDirectoryPage() {
                 const businessReviews = reviews.filter((review) => review.business_id === business.id);
                 const average = businessReviews.length ? businessReviews.reduce((sum, review) => sum + review.rating, 0) / businessReviews.length : null;
                 const phoneContacts = parseBusinessPhones(business.phone);
+                const distance = userLocation && business.latitude !== null && business.longitude !== null ? distanceKm(userLocation, { latitude: business.latitude, longitude: business.longitude }) : null;
                 return (
                   <article key={business.id} className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm">
                     <span className="inline-flex rounded-full bg-[#eaf5c9] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#174f40]">{categoryNames.get(business.category_id) ?? "İşletme"}</span>
                     <h2 className="mt-4 text-xl font-extrabold">{business.name}</h2>
                     <p className="mt-1 text-sm font-semibold text-[#174f40]">{[business.district, business.city].filter(Boolean).join(", ")}</p>
+                    {userLocation && <p className="mt-2 text-xs font-bold text-[#174f40]">{distance === null ? "Mesafe bilgisi yok" : "📍 " + (distance < 1 ? Math.round(distance * 1000) + " m" : distance.toFixed(1) + " km") + " uzaklıkta"}</p>}
                     {business.description && <p className="mt-3 text-sm leading-6 text-black/60">{business.description}</p>}
                     {business.address && <p className="mt-3 text-sm leading-6 text-black/65">{business.address}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
