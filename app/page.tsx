@@ -38,7 +38,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-8 lg:py-28">
           <div className="relative z-10">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold tracking-wide text-lime">
-              <span className="h-2 w-2 rounded-full bg-lime" /> TÜRKİYE'NİN HER YERİNDE
+              <span className="h-2 w-2 rounded-full bg-lime" /> TÜRKİYE&apos;NİN HER YERİNDE
             </span>
             <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               Yolda yalnız değilsin.
@@ -57,7 +57,7 @@ export default function Home() {
           <div className="relative z-10">
             <div className="rounded-[2rem] border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur sm:p-7">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-white/80">Yoldaş'ta neler var?</span>
+                <span className="text-sm font-bold text-white/80">Yoldaş&apos;ta neler var?</span>
                 <span className="rounded-full bg-lime/15 px-3 py-1 text-xs font-bold text-lime">İlk sürüm</span>
               </div>
               <div className="mt-6 space-y-3">
@@ -155,7 +155,7 @@ export default function Home() {
       </section>
 
       <footer className="bg-[#102f26] px-5 py-7 text-center text-xs text-white/45">
-        © {new Date().getFullYear()} Yoldaş — Proje adı geçicidir. Türkiye'deki şoförlerin yol arkadaşı.
+        © {new Date().getFullYear()} Yoldaş — Proje adı geçicidir. Türkiye&apos;deki şoförlerin yol arkadaşı.
       </footer>
     </main>
   );
