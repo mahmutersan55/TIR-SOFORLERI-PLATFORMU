@@ -10,23 +10,6 @@ const categories = [
   { icon: "🚿", title: "Duş & tuvalet", detail: "Temizlik ve ihtiyaç noktaları" }
 ];
 
-const samplePosts = [
-  {
-    category: "YOL BİLGİSİ",
-    title: "Yol durumunu ve tecrübelerini burada paylaş",
-    text: "Güzergâhında dikkat edilmesi gereken bir durum mu var? Diğer şoförlerin de haberi olsun. Bu alan örnek içeriktir.",
-    author: "Yoldaş topluluğu",
-    time: "Örnek paylaşım"
-  },
-  {
-    category: "TAVSİYE",
-    title: "İyi bir dinlenme tesisi keşfettin mi?",
-    text: "Park alanı, yemek, duş ve diğer imkânları anlatarak yoldaki arkadaşlarına yardımcı olabilirsin. Bu alan örnek içeriktir.",
-    author: "Yoldaş topluluğu",
-    time: "Örnek paylaşım"
-  }
-];
-
 export default function Home() {
   return (
     <main className="min-h-screen">
@@ -51,7 +34,6 @@ export default function Home() {
               <a href="#topluluk" className="inline-flex items-center justify-center rounded-full bg-lime px-6 py-3.5 font-extrabold text-ink transition hover:bg-white">Topluluğu keşfet <span className="ml-2">→</span></a>
               <a href="#rehber" className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 font-bold text-white transition hover:bg-white/10">İşletme rehberine bak</a>
             </div>
-            <p className="mt-6 text-xs text-white/45">Bu sayfa ilk taslaktır. Örnek alanlar henüz gerçek kullanıcı veya işletme verisi içermez.</p>
           </div>
 
           <div className="relative z-10">
@@ -92,11 +74,11 @@ export default function Home() {
         </div>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
-            <a key={category.title} href="#rehber" className="group rounded-3xl border border-black/5 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:border-forest/20">
+            <a key={category.title} href="/isletme-rehberi" className="group rounded-3xl border border-black/5 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:border-forest/20">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-2xl">{category.icon}</span>
               <span className="mt-5 block text-lg font-extrabold">{category.title}</span>
               <span className="mt-1 block text-sm text-ink/55">{category.detail}</span>
-              <span className="mt-5 block text-sm font-bold text-forest">Yakında keşfet <span aria-hidden="true">→</span></span>
+              <span className="mt-5 block text-sm font-bold text-forest">Rehberi aç <span aria-hidden="true">→</span></span>
             </a>
           ))}
         </div>
@@ -107,21 +89,22 @@ export default function Home() {
           <div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-forest">Şoförden şoföre</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Yolun bilgisi, yolda paylaşılır.</h2>
-            <p className="mt-4 text-sm leading-7 text-ink/60">Güzergâh notlarını, tavsiyelerini ve tecrübelerini paylaşabileceğin bir topluluk alanı. İlk aşamada örnek görünüm olarak hazırlanmıştır.</p>
+            <p className="mt-4 text-sm leading-7 text-ink/60">Yol bilgilerini, sorularını, fotoğraf ve videolarını paylaşabileceğin; diğer şoförlerin gönderilerine yorum yapıp destek verebileceğin aktif topluluk alanı.</p>
             <CommunityJoinButton />
           </div>
-          <div className="space-y-4">
-            {samplePosts.map((post) => (
-              <article key={post.title} className="rounded-3xl border border-black/5 bg-sand p-6 sm:p-7">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-lime px-3 py-1 text-[10px] font-black tracking-widest text-forest">{post.category}</span>
-                  <span className="text-xs text-ink/40">{post.time}</span>
-                </div>
-                <h3 className="mt-4 text-xl font-extrabold">{post.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-ink/60">{post.text}</p>
-                <div className="mt-5 border-t border-black/5 pt-4 text-xs font-bold text-ink/45">{post.author}</div>
-              </article>
-            ))}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Link href="/topluluk" className="rounded-3xl border border-black/5 bg-sand p-6 transition hover:border-forest/25 hover:shadow-soft">
+              <span className="text-2xl" aria-hidden="true">💬</span>
+              <h3 className="mt-4 text-xl font-extrabold">Topluluk akışına katıl</h3>
+              <p className="mt-2 text-sm leading-6 text-ink/60">Şoförlerin paylaşımlarını gör, yorum yap ve kendi yol bilgini paylaş.</p>
+              <span className="mt-5 inline-flex text-sm font-bold text-forest">Topluluğu aç →</span>
+            </Link>
+            <Link href="/auth?mode=signup" className="rounded-3xl border border-black/5 bg-sand p-6 transition hover:border-forest/25 hover:shadow-soft">
+              <span className="text-2xl" aria-hidden="true">🤝</span>
+              <h3 className="mt-4 text-xl font-extrabold">Ücretsiz üye ol</h3>
+              <p className="mt-2 text-sm leading-6 text-ink/60">Hesabını oluştur; topluluğa katıl, paylaşım yap ve diğer şoförlerle iletişim kur.</p>
+              <span className="mt-5 inline-flex text-sm font-bold text-forest">Üyeliği başlat →</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -149,9 +132,8 @@ export default function Home() {
       <section id="uye-ol" className="bg-forest px-5 py-14 text-center text-white">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-lime">Yoldaş topluluğu</p>
         <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Bu yol hepimizin.</h2>
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/65">Üyelik ve giriş özellikleri sonraki geliştirme aşamasında eklenecek.</p>
-        <a id="giris" href="mailto:merhaba@yoldas.example" className="mt-7 inline-flex rounded-full bg-lime px-6 py-3 font-extrabold text-ink">Gelişmeleri takip et</a>
-        <p className="mt-3 text-xs text-white/40">Bu bağlantı şimdilik örnek amaçlıdır; gerçek kayıt veya e-posta gönderimi yapmaz.</p>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/65">Ücretsiz hesabını oluştur, topluluğa katıl ve yol üzerindeki ihtiyaç noktalarını keşfet.</p>
+        <a id="giris" href="/auth?mode=signup" className="mt-7 inline-flex rounded-full bg-lime px-6 py-3 font-extrabold text-ink">Ücretsiz üye ol</a>
       </section>
 
       <footer className="bg-[#102f26] px-5 py-7 text-center text-xs text-white/45">
