@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
+import BusinessMap from "@/components/business-map";
 import { parseBusinessPhones } from "@/lib/business-phones";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -48,6 +49,7 @@ export default function BusinessDirectoryPage() {
   const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
 
   const loadDirectory = useCallback(async () => {
     setLoading(true);
@@ -182,6 +184,22 @@ export default function BusinessDirectoryPage() {
         ) : (
           <>
             <p className="mt-7 text-sm font-semibold text-black/50">{visibleBusinesses.length} işletme listeleniyor</p>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Görünüm seçimi">
+              <button type="button" onClick={() => setViewMode("list")} aria-pressed={viewMode === "list"} className={"rounded-full px-4 py-2 text-sm font-bold " + (viewMode === "list" ? "bg-[#174f40] text-white" : "border border-black/10 bg-white text-[#174f40]")}>Liste görünümü</button>
+              <button type="button" onClick={() => setViewMode("map")} aria-pressed={viewMode === "map"} className={"rounded-full px-4 py-2 text-sm font-bold " + (viewMode === "map" ? "bg-[#174f40] text-white" : "border border-black/10 bg-white text-[#174f40]")}>Harita görünümü</button>
+            </div>
+            {viewMode === "map" ? (
+              <BusinessMap businesses={visibleBusinesses.map((business) => ({
+                id: business.id,
+                name: business.name,
+                city: business.city,
+                district: business.district,
+                address: business.address,
+                latitude: business.latitude,
+                longitude: business.longitude,
+                categoryName: categoryNames.get(business.category_id) ?? "İşletme"
+              }))} />
+            ) : (
             <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {visibleBusinesses.map((business) => {
                 const businessReviews = reviews.filter((review) => review.business_id === business.id);
@@ -226,6 +244,7 @@ export default function BusinessDirectoryPage() {
                 );
               })}
             </div>
+            )}
           </>
         )}
         <Link href="/" className="mt-9 inline-flex text-sm font-bold text-[#174f40]">← Ana sayfaya dön</Link>
