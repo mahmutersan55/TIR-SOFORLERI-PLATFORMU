@@ -90,7 +90,7 @@ export default function CommunityPage() {
     const commentRows = (commentData ?? []) as Omit<Comment, "authorName">[];
     const authorIds = Array.from(new Set([...postRows.map((post) => post.author_id), ...commentRows.map((comment) => comment.author_id)]));
     const profileResult = authorIds.length
-      ? await supabase.from("profiles").select("id,display_name").in("id", authorIds)
+      ? await supabase.from("public_profiles").select("id,display_name").in("id", authorIds)
       : { data: [], error: null };
 
     if (profileResult.error) {
