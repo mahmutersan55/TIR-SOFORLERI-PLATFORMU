@@ -15,7 +15,7 @@ type BusinessMapItem = {
 };
 
 type LeafletLayer = {
-  addTo: (map: LeafletMap) => LeafletLayer;
+  addTo: (map: LeafletMap | LeafletLayer) => LeafletLayer;
   bindPopup: (content: HTMLElement) => LeafletLayer;
   clearLayers?: () => void;
 };
@@ -112,7 +112,8 @@ export default function BusinessMap({ businesses }: { businesses: BusinessMapIte
           maxZoom: 19
         }).addTo(map);
 
-        const markerLayer = L.layerGroup().addTo(map);
+        const markerLayer = L.layerGroup();
+        markerLayer.addTo(map);
         mapRef.current = map;
         markerLayerRef.current = markerLayer;
         setMapError("");
