@@ -5,7 +5,9 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export default function SiteHeader() {
+type SiteHeaderProps = { searchValue?: string; onSearchChange?: (value: string) => void };
+
+export default function SiteHeader({ searchValue, onSearchChange }: SiteHeaderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -86,6 +88,19 @@ export default function SiteHeader() {
           <Link className="transition hover:text-forest" href="/isletme-rehberi">İşletme rehberi</Link>
           <Link className="transition hover:text-forest" href="/#nasil-calisir">Nasıl çalışır?</Link>
         </nav>
+
+        {searchValue !== undefined && onSearchChange && (
+          <label className="mx-5 hidden min-w-0 max-w-xs flex-1 items-center gap-2 rounded-full border border-black/10 bg-white/80 px-3 py-2 text-forest shadow-sm lg:flex">
+            <span aria-hidden="true" className="text-base leading-none">⌕</span>
+            <input
+              value={searchValue}
+              onChange={(event) => onSearchChange(event.target.value)}
+              className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-ink/40"
+              placeholder="İşletme veya hizmet ara..."
+              aria-label="İşletme rehberinde ara"
+            />
+          </label>
+        )}
 
         <div className="flex items-center gap-2">
           {!ready ? (
