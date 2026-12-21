@@ -96,7 +96,7 @@ export default function SiteHeader() {
             const term = globalSearch.trim();
             if (term) router.push("/arama?q=" + encodeURIComponent(term));
           }}
-          className="mx-3 hidden min-w-0 max-w-sm flex-1 items-center gap-2 rounded-full border border-black/10 bg-white/90 px-3 py-2 text-forest shadow-sm lg:flex"
+          className="mx-2 flex min-w-0 max-w-sm flex-1 items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-2 text-forest shadow-sm lg:flex"
           role="search"
         >
           <span aria-hidden="true" className="text-base leading-none">⌕</span>
