@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import CommunityJoinButton from "@/components/community-join-button";
+import GlobalSearchBox from "@/components/global-search-box";
 
 const categories = [
   { icon: "🅿️", title: "Tır parkı", detail: "Park ve dinlenme alanları" },
@@ -31,6 +32,10 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
               Tecrübelerini paylaş, ihtiyacın olan işletmeleri keşfet, yoldaki diğer şoförlerle dayanış.
             </p>
+            <div className="mt-7 max-w-xl">
+              <GlobalSearchBox variant="hero" />
+              <p className="mt-3 text-xs leading-5 text-white/60">Örnek: “Yakınımda tır parkı”, “Samsun lastikçi”, “yolda arıza yardımı”</p>
+            </div>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a href="#topluluk" className="inline-flex items-center justify-center rounded-full bg-lime px-6 py-3.5 font-extrabold text-ink transition hover:bg-white">Topluluğu keşfet <span className="ml-2">→</span></a>
               <a href="#rehber" className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 font-bold text-white transition hover:bg-white/10">İşletme rehberine bak</a>
