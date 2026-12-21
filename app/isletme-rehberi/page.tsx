@@ -139,7 +139,7 @@ export default function BusinessDirectoryPage() {
           <label className="block text-sm font-extrabold text-[#17211f]">Genel arama
             <div className="relative mt-2">
               <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-[#174f40]" aria-hidden="true">⌕</span>
-              <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " py-4 pl-11 text-base"} placeholder="İşletme, lastikçi, tamirci, tır parkı, ilçe veya adres ara..." />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " py-3 pl-11 text-sm"} placeholder="İşletme, lastikçi, tamirci, tır parkı, ilçe veya adres ara..." />
             </div>
           </label>
           <div className="mt-4 grid gap-3 border-t border-black/5 pt-4 sm:grid-cols-2">
