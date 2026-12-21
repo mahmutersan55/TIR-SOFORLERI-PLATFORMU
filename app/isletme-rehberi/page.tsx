@@ -121,7 +121,7 @@ export default function BusinessDirectoryPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f4ef] text-[#17211f]">
-      <SiteHeader searchValue={search} onSearchChange={setSearch} />
+      <SiteHeader />
       <section className="mx-auto max-w-7xl px-5 py-10 sm:py-14">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-[#174f40]">Yol üzerindeki ihtiyaçlar</p>
         <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
