@@ -54,14 +54,23 @@ export default function SearchPage() {
   const businessNames = useMemo(() => new Map(businessCategories.map((item) => [item.id, item.name])), [businessCategories]);
   const postNames = useMemo(() => new Map(postCategories.map((item) => [item.id, item.name])), [postCategories]);
   const term = norm(query);
-  const businessResults = businesses.filter((item) => norm([
-    item.name, item.description ?? "", item.city, item.district ?? "", item.address ?? "",
-    businessNames.get(item.category_id) ?? "", ...(item.service_types ?? [])
-  ].join(" ")).includes(term));
-  const postResults = posts.filter((item) => norm([
-    item.title, item.body, item.city ?? "", item.route_label ?? "",
-    item.category_id ? postNames.get(item.category_id) ?? "" : ""
-  ].join(" ")).includes(term));
+  // Kullanıcı birden fazla kelime yazdığında tüm ifadeyi birebir aramak yerine
+  // kelimeleri ayrı ayrı değerlendir; eşleşen herhangi bir kelime sonucu getirsin.
+  const searchTerms = term.split(/\\s+/).filter(Boolean);
+  const businessResults = businesses.filter((item) => {
+    const searchable = norm([
+      item.name, item.description ?? "", item.city, item.district ?? "", item.address ?? "",
+      businessNames.get(item.category_id) ?? "", ...(item.service_types ?? [])
+    ].join(" "));
+    return searchTerms.length > 0 && searchTerms.some((word) => searchable.includes(word));
+  });
+  const postResults = posts.filter((item) => {
+    const searchable = norm([
+      item.title, item.body, item.city ?? "", item.route_label ?? "",
+      item.category_id ? postNames.get(item.category_id) ?? "" : ""
+    ].join(" "));
+    return searchTerms.length > 0 && searchTerms.some((word) => searchable.includes(word));
+  });
 
   return (
     <main className="min-h-screen bg-[#f5f4ef] text-[#17211f]">
@@ -74,7 +83,7 @@ export default function SearchPage() {
           <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none" placeholder="İşletme, hizmet, şehir, yol bilgisi veya paylaşım ara..." aria-label="Arama kelimesi" />
           <button type="submit" className="rounded-xl bg-[#174f40] px-5 py-3 text-sm font-bold text-white">Ara</button>
         </form>
-        <p className="mt-3 text-sm text-black/55">İşletmelerde ve topluluk paylaşımlarında birlikte arama yapıyoruz.</p>
+        <p className="mt-3 text-sm text-black/55">İşletme adı, şehir, hizmet türü, açıklama ve topluluk paylaşımlarında kelime bazlı arama yapıyoruz.</p>
         {loading ? <p className="mt-8 text-sm text-black/50">Sonuçlar aranıyor...</p> : error ? <p role="alert" className="mt-8 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p> : !term ? (
           <div className="mt-8 rounded-2xl bg-white p-6 text-sm text-black/60">Aramak istediğin kelimeyi yukarıya yaz. Örneğin “Samsun lastikçi” veya “tır parkı”.</div>
         ) : (
