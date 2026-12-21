@@ -121,7 +121,7 @@ export default function BusinessDirectoryPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f4ef] text-[#17211f]">
-      <SiteHeader />
+      <SiteHeader searchValue={search} onSearchChange={setSearch} />
       <section className="mx-auto max-w-7xl px-5 py-10 sm:py-14">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-[#174f40]">Yol üzerindeki ihtiyaçlar</p>
         <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -135,7 +135,7 @@ export default function BusinessDirectoryPage() {
           </div>
         </div>
 
-        <div className="mb-7 rounded-2xl border border-black/5 bg-white p-3 shadow-sm sm:p-4">
+        <div className="mb-7 rounded-2xl border border-black/5 bg-white p-3 shadow-sm sm:p-4 lg:hidden">
           <label className="block text-sm font-extrabold text-[#17211f]">Ne arıyorsunuz?
             <div className="relative mt-2">
               <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-[#174f40]" aria-hidden="true">⌕</span>
