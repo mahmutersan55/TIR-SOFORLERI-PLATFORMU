@@ -135,28 +135,33 @@ export default function BusinessDirectoryPage() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-3 rounded-3xl border border-black/5 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5">
-          <label className="text-xs font-bold text-black/65">Şehir
-            <input value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass + " mt-2"} placeholder="Örn. Samsun" />
+        <div className="mt-8 rounded-3xl border border-black/5 bg-white p-4 shadow-sm sm:p-5">
+          <label className="block text-sm font-extrabold text-[#17211f]">Genel arama
+            <div className="relative mt-2">
+              <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-[#174f40]" aria-hidden="true">⌕</span>
+              <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " py-4 pl-11 text-base"} placeholder="İşletme, lastikçi, tamirci, tır parkı, ilçe veya adres ara..." />
+            </div>
           </label>
-          <label className="text-xs font-bold text-black/65">İşletme türü
-            <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className={fieldClass + " mt-2"}>
-              <option value="all">Tüm kategoriler</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-          </label>
-          <label className="text-xs font-bold text-black/65">İşletme veya konum ara
-            <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " mt-2"} placeholder="İsim, ilçe veya adres" />
-          </label>
-          <div className="flex flex-wrap items-end gap-4 sm:col-span-3">
-            <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
-              <input type="checkbox" checked={truckAccessOnly} onChange={(event) => setTruckAccessOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
-              Tırla giriş mümkün
+          <div className="mt-4 grid gap-3 border-t border-black/5 pt-4 sm:grid-cols-2">
+            <label className="text-xs font-bold text-black/65">Şehir
+              <input value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass + " mt-2"} placeholder="Örn. Samsun" />
             </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
-              <input type="checkbox" checked={truckParkingOnly} onChange={(event) => setTruckParkingOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
-              Tır park yeri var
+            <label className="text-xs font-bold text-black/65">İşletme türü
+              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className={fieldClass + " mt-2"}>
+                <option value="all">Tüm kategoriler</option>
+                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
             </label>
+            <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
+              <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
+                <input type="checkbox" checked={truckAccessOnly} onChange={(event) => setTruckAccessOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
+                Tırla giriş mümkün
+              </label>
+              <label className="flex items-center gap-2 text-sm font-semibold text-black/65">
+                <input type="checkbox" checked={truckParkingOnly} onChange={(event) => setTruckParkingOnly(event.target.checked)} className="h-4 w-4 accent-[#174f40]" />
+                Tır park yeri var
+              </label>
+            </div>
           </div>
         </div>
 
