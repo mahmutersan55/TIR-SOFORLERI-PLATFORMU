@@ -1,6 +1,6 @@
 # Yoldaş – Proje Kararları ve Durum Notları
 
-Son güncelleme: 18 Aralık 2026
+Son güncelleme: 21 Aralık 2026
 
 ## 1. Projenin amacı
 Türkiye genelindeki tır ve ağır vasıta sürücülerine yönelik topluluk ve yol üzerindeki hizmet/işletme rehberi. Sıradan iş ilanı sitesi değildir. Forum/topluluk, işletme keşfi, sürücü deneyimleri, değerlendirmeler, fotoğraf/video içerikleri ve ileride işletme sahipleri için araçlar hedeflenir.
@@ -44,40 +44,30 @@ Kullanıcı Samet (bilgisayar uzmanı arkadaş) ile güvenlik konusunu gündeme 
 - Projede eksik, riskli veya daha iyi yapılabilecek bir şey fark edilirse mutlaka öner; ancak her öneriyi hemen uygulama. Önce önemini açıkla ve birer birer ilerle.
 - Mahmut projeyi sürekli takip edemeyebilir. Kritik güvenlik/güncellik/işletilebilirlik konularını proaktif şekilde hatırlat ve işleri sürdürülebilir, dokümante edilmiş hâle getir.
 
-## 6. Mevcut teknik durum (18 Aralık 2026 itibarıyla)
+## 6. Mevcut teknik durum
 - GitHub: mahmutersan55/TIR-SOFORLERI-PLATFORMU
 - Branch: main
 - Mevcut ücretsiz yayın: https://tir-soforleri-platformu.vercel.app
 - Supabase proje kimliği: dtgjxovgxdkurltjdshq
 - Next.js + TypeScript + Tailwind; Supabase Auth/Postgres/Storage.
-- Kullanıcı daha önce topluluk üyeliği, gönderi/fotoğraf, işletme rehberi, yakın işletme sıralaması ve /yonetim yönetim panelini test etti.
-- Video yükleme henüz doğrulanmadı.
+- Video yükleme henüz ayrıca doğrulanmadı.
 - Yönetim yetkileri ve üye moderasyonu için SQL migration'lar kullanıcı tarafından Supabase'de çalıştırıldı.
 - İşletme rehberi ilk doğrulanmış kaydı: Üç Yıldız Motorlu Taşıtlar, Samsun/Tekkeköy.
 - Portakal Kardeşler (Kastamonu) henüz eklendiği doğrulanmış bir kayıt değildir.
 
-## 7. Son kod değişiklikleri – doğrulama bekliyor
-18 Aralık 2026'da GitHub main üzerinde şu değişiklikler yapıldı:
-- package.json: Next.js ve eslint-config-next 15.5.7'den 15.5.31'e yükseltildi.
-- package.json lint script'i eslint . olarak değiştirildi.
-- next.config.ts: output: "standalone" eklendi; HSTS başlığı includeSubDomains/preload olmadan sadeleştirildi.
-- Dockerfile eklendi.
-- .dockerignore eklendi.
-- İlgili commitler:
-  - package.json: acc488c5e4fc280067f101ee054d15529c43d63c
-  - next.config.ts: 3a3f9a244dee1e7f2e8bca83f2bff58a3b04692d
-  - Dockerfile: 6bab0dcb7bebae80f14aab3488f1c2bb66fcf442
-  - .dockerignore: 503822e023a7078772a7abb782c90155a4f80eab
-- Son commit için Vercel durumu kontrol edildiğinde pending idi. Build/deploy sonucu henüz doğrulanmadı.
-- package-lock.json görülmedi; tekrarlanabilir bağımlılık kurulumu için lockfile oluşturulmalı ve repoya eklenmeli.
-- Dockerfile build argümanları NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY bekliyor; Docker yayınında bunlar güvenli şekilde yapılandırılmalı. Service role key kesinlikle istemciye veya image içine gömülmemeli.
-- Bu değişikliklerin gerçek bir Docker build/test sonucu henüz yoktur.
+## 7. Son kod değişiklikleri ve altyapı notları
+- Next.js ve eslint-config-next sürümleri 15.5.31'e yükseltildi; lint komutu eslint . olarak ayarlandı.
+- next.config.ts içinde standalone çıktı ve güvenlik başlıkları bulunuyor; Dockerfile ve .dockerignore mevcut.
+- GitHub Actions kalite kontrolünde bağımlılık kurulumu npm ci kullanıyor.
+- CI ve Vercel'in önceki doğrulanmış başarılı dağıtımları proje geçmişinde kayıtlıdır. Her yeni kod değişikliğinde son commit ve dağıtım ayrıca kontrol edilmelidir.
+- Docker build'i ve VPS'ye taşıma henüz tamamlanmış kabul edilmemelidir.
+- Docker yayınında NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY güvenli şekilde yapılandırılmalı; service role key istemciye veya image içine gömülmemelidir.
 
 ## 8. Tamamlanan özelliklerden bazıları
 - Topluluk üyelik/giriş.
 - Gönderi oluşturma ve fotoğraf yükleme (fotoğraf yükleme kullanıcı tarafından test edildi).
 - İşletme rehberi filtreleme/arama.
-- İşletme detay sayfası, harita ve değerlendirme alanları.
+- İşletme detay sayfası, harita bağlantısı ve değerlendirme alanları.
 - Yakınımdaki işletmeleri konuma göre sıralama (kullanıcı tarafından test edildi).
 - /yonetim yönetim paneli açılıyor (kullanıcı tarafından test edildi).
 - İşletme onayı, gönderi/üye moderasyonu için yönetim araçları.
@@ -90,20 +80,19 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Gerçek para, satın alınan sanal para, hediye, yayıncı geliri, komisyon, iade/chargeback ve ödeme mutabakatı ayrı kavramlar olmalı. App Store / Google Play dijital ürün ve uygulama içi satın alma kuralları, vergi ve ödeme mevzuatı yayına alınmadan önce güncel kaynaklardan incelenmeli.
 - Canlı yayın altyapısı; düşük gecikmeli video dağıtımı, eşzamanlı izleyici, chat/realtime mesajlaşma, ölçek, bant genişliği ve maliyet kontrolü açısından ayrı değerlendirilmelidir. Canlı video, normal Supabase Storage'a video dosyası yüklemek gibi tasarlanmamalı; uygun canlı yayın/streaming hizmeti seçilmeli.
 - Güvenlik ve moderasyon ilk günden tasarlanmalı: yayın açma yetkisi/hesap uygunluğu, şikâyet etme, engelleme, susturma, yayın sonlandırma, sohbet yavaşlatma, spam ve kötüye kullanım tespiti, yönetici moderasyon kayıtları, yaş/uygunluk ve kullanıcı güvenliği.
-- Sürücü güvenliği kritik: araç hareket hâlindeyken sürücünün ekrana dokunmasını, yorum okumasını, hediye/sohbet yönetmesini veya canlı yayın ayarlarıyla uğraşmasını teşvik eden hiçbir akış tasarlanmamalı. Yayın başlatma ve kontrol işlemleri araç dururken yapılmalı; hareket hâlindeki sürücünün etkileşimini sınırlayan güvenli kullanım yaklaşımı, sesli/eller serbest seçenekler ve mevzuata uygunluk değerlendirilmelidir. Sürücü dikkatini dağıtmama ilkesi ürün tasarımının zorunlu koşuludur.
-- İlk fazda yapılacak hazırlıklar: kullanıcı kimliği ve rol modeli, içerik/moderasyon yetkileri, raporlama ve engelleme altyapısı, API sınırları, realtime ihtiyaçlarını dikkate alan veri tasarımı, ölçeklenebilir medya depolama yaklaşımı ve olay kayıtları. Canlı yayın/hediye özelliği henüz uygulanmış değildir.
-- İkinci faz başlamadan önce ayrı teknik tasarım, sağlayıcı/fiyat araştırması, güvenlik/mahremiyet değerlendirmesi, maliyet ve gelir modeli, mağaza kuralları ve moderasyon operasyon planı hazırlanmalı.
+- Sürücü güvenliği kritik: araç hareket hâlindeyken sürücünün ekrana dokunmasını, yorum okumasını, hediye/sohbet yönetmesini veya canlı yayın ayarlarıyla uğraşmasını teşvik eden hiçbir akış tasarlanmamalı. Yayın başlatma ve kontrol işlemleri araç dururken yapılmalı; hareket hâlindeki sürücünün etkileşimini sınırlayan güvenli kullanım yaklaşımı, sesli/eller serbest seçenekler ve mevzuata uygunluk değerlendirilmelidir.
+- Canlı yayın/hediye özelliği henüz uygulanmış değildir; ikinci faz başlamadan önce ayrı teknik tasarım, sağlayıcı/fiyat araştırması, güvenlik/mahremiyet değerlendirmesi, maliyet ve gelir modeli, mağaza kuralları ve moderasyon operasyon planı hazırlanmalı.
 
 ## 10. Sıradaki işler – öncelik sırası
-1. Son GitHub commitlerinin Vercel build/deploy durumunu kontrol et; başarısızsa sebebini düzelt.
-2. Next.js 15.5.31 sürümünün mevcut güvenlik durumunu resmi kaynaklardan doğrula; güvenlik yamalarını ve React/Node uyumluluğunu kontrol et.
-3. package-lock.json oluştur, bağımlılık kurulumunu tekrarlanabilir hâle getir; npm audit ve uygun güvenlik kontrollerini çalıştır.
-4. Ücretsiz yayında mevcut kullanıcı akışlarını regresyon testi yap: kayıt, giriş, gönderi, fotoğraf, işletme rehberi, yakınımdaki işletmeler, admin paneli.
-5. Docker/standalone build'i yerel veya CI ortamında test et; henüz VPS'ye taşıma.
-6. Supabase RLS, Auth, Storage ve admin yetkileri için güvenlik denetimi yap.
-7. Sunucu tarafı brute-force/rate limiting ve hesap güvenliği korumalarını geliştir.
-8. CAPTCHA/MFA yönetim ayarlarını gerçek backend/Auth entegrasyonuyla tasarla ve uygula; varsayılan kapalı.
-9. İlk faz mimarisinde ikinci faz canlı yayın/sohbet/hediye sistemine zemin olacak yetki, moderasyon, raporlama, API ve veri ayrımlarını gereğinden fazla karmaşıklaştırmadan hazırla.
+1. İşletme rehberindeki mevcut konum/yakındaki işletme işlevlerini koruyarak harita görünümü ihtiyacını Samet'in teknik yönlendirmesiyle netleştir ve uygula.
+2. Son GitHub commitlerinin Vercel build/deploy durumunu kontrol et; başarısızsa sebebini düzelt.
+3. Next.js, React, Supabase SDK ve Node.js sürümlerinin güncel güvenlik durumunu resmi kaynaklardan doğrula.
+4. package-lock.json ve npm ci ile tekrarlanabilir bağımlılık kurulumunu doğrula; npm audit ve uygun güvenlik kontrollerini çalıştır.
+5. Ücretsiz yayında mevcut kullanıcı akışlarını regresyon testi yap: kayıt, giriş, gönderi, fotoğraf, işletme rehberi, yakınımdaki işletmeler, admin paneli.
+6. Docker/standalone build'i CI veya yerel ortamda test et; henüz VPS'ye taşıma.
+7. Supabase RLS, Auth, Storage ve admin yetkileri için güvenlik denetimini sürdür.
+8. Sunucu tarafı brute-force/rate limiting ve hesap güvenliği korumalarını geliştir.
+9. CAPTCHA/MFA yönetim ayarlarını gerçek backend/Auth entegrasyonuyla tasarla ve uygula; varsayılan kapalı.
 10. SEO, erişilebilirlik, mobil kullanılabilirlik, performans, hata izleme ve yedekleme planını geliştir.
 11. Proje adı ve domain seçeneklerini araştır; isim kesinleşince tutarlı şekilde değiştir.
 12. İkinci fazda canlı yayın, sohbet ve hediye ekonomisi için ayrı tasarım ve uygulama planı çıkar.
@@ -112,12 +101,20 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 ## 11. Temel çalışma ilkesi
 Önce çalışan ücretsiz sürümü güvenli, güncel ve kullanılabilir hâle getir. Her değişikliği küçük parçalara ayır, kaydet, build/deploy sonucunu kontrol et ve kullanıcı testiyle doğrula. Ücretli altyapıya yalnızca gerçek ihtiyaç ortaya çıktığında geç. İkinci faz canlı yayın/hediye özelliklerini bugünden hesaba kat, ancak ilk fazı gereksiz yere büyütme.
 
-## 12. Güvenlik çalışmaları – 21 Aralık 2026 devamı
-- GitHub Actions kalite kontrolünde bağımlılık kurulumu `npm install` yerine `npm ci` yapıldı. Böylece `package-lock.json` ile tekrarlanabilir kurulum hedefleniyor.
-- Değişiklik commit'i: `2186dc91dce000e36f942ce4a95a655968c08202`. Vercel dağıtımı ve GitHub kalite kontrolü başarılı olarak doğrulandı.
-- Askıya alınmış üyelerin kendi gönderi ve yorumlarını silebilmesine açık kalan RLS politikası tespit edildi.
-- Düzeltme migration'ı eklendi: `supabase/migrations/20261221_active_member_deletions.sql`.
-- Bu migration, aktif olmayan üyelerin kendi gönderi/yorumlarını silmesini engeller; yönetici/moderatörün içerik moderasyonu yetkisini korur.
-- Migration GitHub'a kaydedildi. Supabase SQL Editor'da henüz çalıştırıldığı doğrulanmadı; mevcut veritabanında bu düzeltme etkin kabul edilmemelidir.
-- Sonraki adım: migration'ı Supabase'de uygulayıp RLS davranışını aktif ve askıya alınmış test hesaplarıyla doğrulamak. Gerçek hesaplar üzerinde test yapılırken içerik silinmemeli; kontrollü test kayıtları kullanılmalı.
+## 12. Güvenlik çalışmaları – 21 Aralık 2026
+- GitHub Actions kalite kontrolünde bağımlılık kurulumu npm ci yapıyor; ilgili CI iyileştirmesinin önceki commit ve başarılı kontrol bilgileri proje geçmişinde yer alıyor.
+- Askıya alınmış üyelerin kendi gönderi ve yorumlarını silebilmesine açık kalan RLS politikası için supabase/migrations/20261221_active_member_deletions.sql hazırlandı.
+- Profil tablosundaki özel alanları korumak ve toplulukta yalnızca id ile display_name sunmak için supabase/migrations/20261221_profile_privacy.sql hazırlandı. Bu migration public.public_profiles görünümünü oluşturur.
+- Kullanıcı 21 Aralık 2026'da iki migration'ı da Supabase SQL Editor'da ayrı sorgular olarak çalıştırdı. Her ikisi de Success. No rows returned sonucu verdi.
+- Ön koşul olan 20261221_active_member_interactions.sql migration'ı daha önce kullanıcı tarafından başarıyla çalıştırılmıştı.
+- Kullanıcı, canlı topluluk sayfasında gönderileri, gönderi sahiplerinin görünen adlarını ve görselleri gördüğünü; mevcut yorumları ve beğeni sayısını görüntülediğini, yeni yorum eklediğini ve yorumun akışta göründüğünü ekran görüntüleriyle doğruladı.
+- Bu testler topluluk sayfasının temel görüntüleme ve yorum akışının çalıştığını doğrular. RLS silme kuralının askıya alınmış/aktif test hesaplarıyla güvenlik testi henüz yapılmadı; profil gizliliği de ayrıcalıklı alanların dışarı sızmadığına dair bağımsız bir testle henüz doğrulanmadı.
+- Kullanıcı adlarının gönderilerde görünmesi doğrulandı; kullanıcı adına tıklayarak profil açma özelliği mevcut arayüzde bulunmuyor ve bu iki migration'ın kapsamı değildir.
+- Migration'lar veritabanına uygulandı; GitHub/Vercel kod dağıtımıyla aynı şey değildir. Migration'lar için yeni kod dağıtımı gerektiği varsayılmamalıdır.
 
+## 13. İşletme rehberi – harita geliştirmesi için mevcut durum
+- İşletme rehberinde tarayıcı konum izniyle yakındaki işletmeleri mesafeye göre sıralama zaten bulunuyor.
+- Koordinatı bulunan işletmeler için OpenStreetMap bağlantısı; koordinatı olmayanlar için Google Maps araması açılıyor.
+- İşletme detay sayfasında da harita bağlantısı mevcut.
+- Rehber sayfasında işletmeleri aynı harita üzerinde pinlerle gösteren gömülü/etkileşimli harita görünümü henüz bulunmuyor.
+- Sıradaki çalışma, Samet'in yönlendirmesiyle mevcut konum ve sıralama özelliklerini bozmadan harita görünümünün kapsamını ve teknik yaklaşımını netleştirmek; sonra küçük ve test edilebilir adımlarla geliştirmektir.
