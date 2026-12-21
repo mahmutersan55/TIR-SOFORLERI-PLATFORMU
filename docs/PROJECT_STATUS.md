@@ -111,3 +111,13 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 
 ## 11. Temel çalışma ilkesi
 Önce çalışan ücretsiz sürümü güvenli, güncel ve kullanılabilir hâle getir. Her değişikliği küçük parçalara ayır, kaydet, build/deploy sonucunu kontrol et ve kullanıcı testiyle doğrula. Ücretli altyapıya yalnızca gerçek ihtiyaç ortaya çıktığında geç. İkinci faz canlı yayın/hediye özelliklerini bugünden hesaba kat, ancak ilk fazı gereksiz yere büyütme.
+
+## 12. Güvenlik çalışmaları – 21 Aralık 2026 devamı
+- GitHub Actions kalite kontrolünde bağımlılık kurulumu `npm install` yerine `npm ci` yapıldı. Böylece `package-lock.json` ile tekrarlanabilir kurulum hedefleniyor.
+- Değişiklik commit'i: `2186dc91dce000e36f942ce4a95a655968c08202`. Vercel dağıtımı ve GitHub kalite kontrolü başarılı olarak doğrulandı.
+- Askıya alınmış üyelerin kendi gönderi ve yorumlarını silebilmesine açık kalan RLS politikası tespit edildi.
+- Düzeltme migration'ı eklendi: `supabase/migrations/20261221_active_member_deletions.sql`.
+- Bu migration, aktif olmayan üyelerin kendi gönderi/yorumlarını silmesini engeller; yönetici/moderatörün içerik moderasyonu yetkisini korur.
+- Migration GitHub'a kaydedildi. Supabase SQL Editor'da henüz çalıştırıldığı doğrulanmadı; mevcut veritabanında bu düzeltme etkin kabul edilmemelidir.
+- Sonraki adım: migration'ı Supabase'de uygulayıp RLS davranışını aktif ve askıya alınmış test hesaplarıyla doğrulamak. Gerçek hesaplar üzerinde test yapılırken içerik silinmemeli; kontrollü test kayıtları kullanılmalı.
+
