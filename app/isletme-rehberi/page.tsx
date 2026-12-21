@@ -135,14 +135,17 @@ export default function BusinessDirectoryPage() {
           </div>
         </div>
 
-        <div className="mt-8 rounded-3xl border border-black/5 bg-white p-4 shadow-sm sm:p-5">
-          <label className="block text-sm font-extrabold text-[#17211f]">Genel arama
+        <div className="mb-7 rounded-2xl border border-black/5 bg-white p-3 shadow-sm sm:p-4">
+          <label className="block text-sm font-extrabold text-[#17211f]">Ne arıyorsunuz?
             <div className="relative mt-2">
               <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-[#174f40]" aria-hidden="true">⌕</span>
               <input value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " py-3 pl-11 text-sm"} placeholder="İşletme, lastikçi, tamirci, tır parkı, ilçe veya adres ara..." />
             </div>
           </label>
-          <div className="mt-4 grid gap-3 border-t border-black/5 pt-4 sm:grid-cols-2">
+        </div>
+
+        <div className="rounded-3xl border border-black/5 bg-white p-4 shadow-sm sm:p-5">
+          <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-bold text-black/65">Şehir
               <input value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass + " mt-2"} placeholder="Örn. Samsun" />
             </label>
