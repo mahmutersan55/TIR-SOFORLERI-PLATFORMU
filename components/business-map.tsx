@@ -86,6 +86,7 @@ export default function BusinessMap({ businesses }: { businesses: BusinessMapIte
   const mapRef = useRef<LeafletMap | null>(null);
   const markerLayerRef = useRef<(LeafletLayer & { clearLayers: () => void }) | null>(null);
   const [mapError, setMapError] = useState("");
+  const [mapReady, setMapReady] = useState(false);
 
   const mappedBusinesses = businesses.filter((business) =>
     typeof business.latitude === "number" &&
@@ -115,6 +116,7 @@ export default function BusinessMap({ businesses }: { businesses: BusinessMapIte
         mapRef.current = map;
         markerLayerRef.current = markerLayer;
         setMapError("");
+        setMapReady(true);
       } catch (error) {
         if (!cancelled) setMapError(error instanceof Error ? error.message : "Harita yüklenirken bir sorun oluştu.");
       }
@@ -175,7 +177,7 @@ export default function BusinessMap({ businesses }: { businesses: BusinessMapIte
     }
 
     window.setTimeout(() => map.invalidateSize(), 0);
-  }, [businesses, mappedBusinesses.length]);
+  }, [businesses, mappedBusinesses.length, mapReady]);
 
   return (
     <section className="mt-5 overflow-hidden rounded-3xl border border-black/10 bg-white shadow-sm" aria-label="İşletmelerin harita görünümü">
