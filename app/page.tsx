@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import CommunityJoinButton from "@/components/community-join-button";
 
@@ -74,12 +75,12 @@ export default function Home() {
         </div>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
-            <a key={category.title} href="/isletme-rehberi" className="group rounded-3xl border border-black/5 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:border-forest/20">
+            <Link key={category.title} href="/isletme-rehberi" className="group rounded-3xl border border-black/5 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:border-forest/20">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-2xl">{category.icon}</span>
               <span className="mt-5 block text-lg font-extrabold">{category.title}</span>
               <span className="mt-1 block text-sm text-ink/55">{category.detail}</span>
               <span className="mt-5 block text-sm font-bold text-forest">Rehberi aç <span aria-hidden="true">→</span></span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
