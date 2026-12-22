@@ -84,19 +84,17 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Canlı yayın/hediye özelliği henüz uygulanmış değildir; ikinci faz başlamadan önce ayrı teknik tasarım, sağlayıcı/fiyat araştırması, güvenlik/mahremiyet değerlendirmesi, maliyet ve gelir modeli, mağaza kuralları ve moderasyon operasyon planı hazırlanmalı.
 
 ## 10. Sıradaki işler – öncelik sırası
-1. Harita görünümünün Vercel dağıtımını ve canlı sitedeki çalışmasını doğrula.
-2. Sonraki güvenlik önceliklerine geç: RLS doğrulaması, rate limiting/brute-force koruması ve yönetici MFA tasarımı.
-3. Next.js, React, Supabase SDK ve Node.js sürümlerinin güncel güvenlik durumunu resmi kaynaklardan doğrula.
-4. package-lock.json ve npm ci ile tekrarlanabilir bağımlılık kurulumunu doğrula; npm audit ve uygun güvenlik kontrollerini çalıştır.
+1. Supabase RLS, Auth, Storage ve yönetici yetkileri için güvenlik denetimini tamamla.
+2. Sunucu tarafı brute-force/rate limiting ve hesap güvenliği korumalarını değerlendirip geliştir.
+3. Yönetici MFA tasarımını gerçek Supabase Auth entegrasyonuyla hazırla; varsayılan kapalı tut.
+4. Next.js, React, Supabase SDK ve Node.js sürümlerinin güncel güvenlik durumunu resmi kaynaklardan doğrula.
 5. Ücretsiz yayında mevcut kullanıcı akışlarını regresyon testi yap: kayıt, giriş, gönderi, fotoğraf, işletme rehberi, yakınımdaki işletmeler, admin paneli.
 6. Docker/standalone build'i CI veya yerel ortamda test et; henüz VPS'ye taşıma.
-7. Supabase RLS, Auth, Storage ve admin yetkileri için güvenlik denetimini sürdür.
-8. Sunucu tarafı brute-force/rate limiting ve hesap güvenliği korumalarını geliştir.
-9. CAPTCHA/MFA yönetim ayarlarını gerçek backend/Auth entegrasyonuyla tasarla ve uygula; varsayılan kapalı.
-10. SEO, erişilebilirlik, mobil kullanılabilirlik, performans, hata izleme ve yedekleme planını geliştir.
-11. Proje adı ve domain seçeneklerini araştır; isim kesinleşince tutarlı şekilde değiştir.
-12. İkinci fazda canlı yayın, sohbet ve hediye ekonomisi için ayrı tasarım ve uygulama planı çıkar.
-13. Kullanıcı/işletme dönüşleri ve trafik oluştuğunda VPS/Dedicated sağlayıcılarını ve maliyeti karşılaştır.
+7. CAPTCHA/MFA yönetim ayarlarını gerçek backend/Auth entegrasyonuyla tasarla ve uygula; varsayılan kapalı.
+8. SEO, erişilebilirlik, mobil kullanılabilirlik, performans, hata izleme ve yedekleme planını geliştir.
+9. Proje adı ve domain seçeneklerini araştır; isim kesinleşince tutarlı şekilde değiştir.
+10. İkinci fazda canlı yayın, sohbet ve hediye ekonomisi için ayrı tasarım ve uygulama planı çıkar.
+11. Kullanıcı/işletme dönüşleri ve trafik oluştuğunda VPS/Dedicated sağlayıcılarını ve maliyeti karşılaştır.
 
 ## 11. Temel çalışma ilkesi
 Önce çalışan ücretsiz sürümü güvenli, güncel ve kullanılabilir hâle getir. Her değişikliği küçük parçalara ayır, kaydet, build/deploy sonucunu kontrol et ve kullanıcı testiyle doğrula. Ücretli altyapıya yalnızca gerçek ihtiyaç ortaya çıktığında geç. İkinci faz canlı yayın/hediye özelliklerini bugünden hesaba kat, ancak ilk fazı gereksiz yere büyütme.
@@ -123,3 +121,14 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Kullanıcı 22 Aralık 2026'da canlı işletme rehberi sayfasını açıp harita görünümünü denedi ve haritanın açıldığını, belirgin bir sorun görmediğini doğruladı.
 - Böylece harita geliştirmesinin canlı sitede temel açılış testi kullanıcı tarafından doğrulandı. Farklı ekran boyutları, filtreleme/marker etkileşimi ve koordinatsız işletmelerin davranışı için daha kapsamlı regresyon testi ayrıca yapılabilir.
 - Vercel panelinden deployment metadata'sı doğrudan okunamadı; ancak kullanıcının canlı URL üzerinde yaptığı test, güncel harita arayüzünün yayında olduğuna dair pratik doğrulamadır.
+
+
+## 14. Güvenlik denetimi – ilk kod incelemesi (22 Aralık 2026)
+- GitHub main dalındaki Supabase şeması ve mevcut migration dosyaları incelendi: community foundation, community interactions, member moderation, community media, admin permissions, business admin, active member interactions/deletions ve profile privacy.
+- İncelenen RLS kurallarında normal üyeye kendi profiles.role alanını yükseltme izni veren bir policy görülmedi. Profil güncelleme policy'si admin rolüyle sınırlandırılmış. Bu, statik kod incelemesinin bulgusudur; canlı veritabanında saldırı testi yapılmış değildir.
+- Yönetici paneli (app/admin/page.tsx) istemci tarafında oturum ve profiles.role kontrolü yapıyor. Kök seviyede middleware.ts/proxy.ts bulunmadığı daha önceki dosya taramasında görülmüştü. Bu arayüz kontrolü tek başına güvenlik sınırı değildir; veritabanı RLS politikaları gerçek yetkilendirme katmanıdır. RLS doğrudan API istekleriyle ayrıca test edilmelidir.
+- public.public_profiles görünümü yalnızca id ve display_name alanlarını yayımlıyor; profiles tablosunun tam kayıtları kullanıcıya açık değil. Görünümün güvenlik davranışı canlı Supabase/Postgres üzerinde ayrıca doğrulanmalı.
+- Auth ekranında kayıt parolası için 12 karakter alt sınırı ve genel giriş hata mesajı var. Özel sunucu tarafı rate limiting/brute-force koruması kodda görünmüyor; Supabase Auth sağlayıcı limitleri ve CAPTCHA ayarları ayrıca kontrol edilmeli.
+- community-media bucket herkese açık okuma için yapılandırılmış. Yükleme aktif üyeye ve kendi UUID klasörüne sınırlandırılmış; ancak yüklenen medya herkese açık URL ile görüntülenebilir. Kullanıcı içeriğinin herkese açık olması ürün kararı olarak teyit edilmeli; gizli içerik depolamak için uygun değil.
+- Şikâyet oluşturma policy'si aktif üyeyi şart koşuyor; ancak tekrarlı/otomatik şikâyet spam'ine karşı uygulama katmanında hız sınırı veya tekrar kontrolü bu migration'larda görünmüyor.
+- Bu aşamada canlı veritabanına veya uygulama koduna güvenlik değişikliği yapılmadı. Sonraki adım, politika birleşimlerini ve yönetici erişimini test edilebilir SQL kontrolleriyle doğrulamak; ardından gerekli düzeltmeleri ayrı migration olarak hazırlamak.
