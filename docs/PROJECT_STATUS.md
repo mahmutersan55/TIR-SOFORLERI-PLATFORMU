@@ -120,5 +120,6 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Koordinatı olan işletmeler haritada işaretlenir; koordinatı olmayanlar listede kalır. Mevcut yakındaki işletme sıralaması ve harita bağlantıları korunmuştur.
 - Harita görünümü seçildiğinde Leaflet yüklenir; OpenStreetMap katmanında kaynak atfı gösterilir.
 - Merge sonrası GitHub Actions run #34 (ID `50845909301`) tamamlandı ve başarılı oldu. Bağımlılık kurulumu, npm audit (high), lint ve production build adımları başarılı.
-- Vercel deployment durumu ve canlı sayfadaki harita davranışı henüz bağımsız olarak doğrulanmadı. Canlı URL'ye bu oturumdaki web erişimi başarısız oldu; Vercel paneline doğrudan erişim aracı bulunamadı.
-- Bir sonraki doğrulama: Vercel'de main commit `0e81d28` için deployment'ın Ready olduğunun kontrolü ve canlı rehber sayfasında harita görünümünün denenmesi.
+- Kullanıcı 22 Aralık 2026'da canlı işletme rehberi sayfasını açıp harita görünümünü denedi ve haritanın açıldığını, belirgin bir sorun görmediğini doğruladı.
+- Böylece harita geliştirmesinin canlı sitede temel açılış testi kullanıcı tarafından doğrulandı. Farklı ekran boyutları, filtreleme/marker etkileşimi ve koordinatsız işletmelerin davranışı için daha kapsamlı regresyon testi ayrıca yapılabilir.
+- Vercel panelinden deployment metadata'sı doğrudan okunamadı; ancak kullanıcının canlı URL üzerinde yaptığı test, güncel harita arayüzünün yayında olduğuna dair pratik doğrulamadır.
