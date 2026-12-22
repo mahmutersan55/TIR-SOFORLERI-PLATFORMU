@@ -1,6 +1,6 @@
 # Yoldaş – Proje Kararları ve Durum Notları
 
-Son güncelleme: 21 Aralık 2026
+Son güncelleme: 22 Aralık 2026
 
 ## 1. Projenin amacı
 Türkiye genelindeki tır ve ağır vasıta sürücülerine yönelik topluluk ve yol üzerindeki hizmet/işletme rehberi. Sıradan iş ilanı sitesi değildir. Forum/topluluk, işletme keşfi, sürücü deneyimleri, değerlendirmeler, fotoğraf/video içerikleri ve ileride işletme sahipleri için araçlar hedeflenir.
@@ -84,8 +84,8 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Canlı yayın/hediye özelliği henüz uygulanmış değildir; ikinci faz başlamadan önce ayrı teknik tasarım, sağlayıcı/fiyat araştırması, güvenlik/mahremiyet değerlendirmesi, maliyet ve gelir modeli, mağaza kuralları ve moderasyon operasyon planı hazırlanmalı.
 
 ## 10. Sıradaki işler – öncelik sırası
-1. İşletme rehberindeki mevcut konum/yakındaki işletme işlevlerini koruyarak harita görünümü ihtiyacını Samet'in teknik yönlendirmesiyle netleştir ve uygula.
-2. Son GitHub commitlerinin Vercel build/deploy durumunu kontrol et; başarısızsa sebebini düzelt.
+1. Harita görünümünün Vercel dağıtımını ve canlı sitedeki çalışmasını doğrula.
+2. Sonraki güvenlik önceliklerine geç: RLS doğrulaması, rate limiting/brute-force koruması ve yönetici MFA tasarımı.
 3. Next.js, React, Supabase SDK ve Node.js sürümlerinin güncel güvenlik durumunu resmi kaynaklardan doğrula.
 4. package-lock.json ve npm ci ile tekrarlanabilir bağımlılık kurulumunu doğrula; npm audit ve uygun güvenlik kontrollerini çalıştır.
 5. Ücretsiz yayında mevcut kullanıcı akışlarını regresyon testi yap: kayıt, giriş, gönderi, fotoğraf, işletme rehberi, yakınımdaki işletmeler, admin paneli.
@@ -112,9 +112,13 @@ Kullanıcı, mobil uygulama aşamasında üyelerin canlı yayın açabilmesini; 
 - Kullanıcı adlarının gönderilerde görünmesi doğrulandı; kullanıcı adına tıklayarak profil açma özelliği mevcut arayüzde bulunmuyor ve bu iki migration'ın kapsamı değildir.
 - Migration'lar veritabanına uygulandı; GitHub/Vercel kod dağıtımıyla aynı şey değildir. Migration'lar için yeni kod dağıtımı gerektiği varsayılmamalıdır.
 
-## 13. İşletme rehberi – harita geliştirmesi için mevcut durum
-- İşletme rehberinde tarayıcı konum izniyle yakındaki işletmeleri mesafeye göre sıralama zaten bulunuyor.
-- Koordinatı bulunan işletmeler için OpenStreetMap bağlantısı; koordinatı olmayanlar için Google Maps araması açılıyor.
-- İşletme detay sayfasında da harita bağlantısı mevcut.
-- Rehber sayfasında işletmeleri aynı harita üzerinde pinlerle gösteren gömülü/etkileşimli harita görünümü henüz bulunmuyor.
-- Sıradaki çalışma, Samet'in yönlendirmesiyle mevcut konum ve sıralama özelliklerini bozmadan harita görünümünün kapsamını ve teknik yaklaşımını netleştirmek; sonra küçük ve test edilebilir adımlarla geliştirmektir.
+## 13. İşletme rehberi – etkileşimli harita (22 Aralık 2026)
+- Etkileşimli harita geliştirmesi PR #1 üzerinden main dalına birleştirildi.
+- Merge commit: `0e81d2849a3df9ae04cfb1b76948d1e703311952` (21 Aralık 2026).
+- Değişen dosyalar: `components/business-map.tsx`, `app/isletme-rehberi/page.tsx`, `app/globals.css`.
+- Rehber sayfasına liste/harita görünümü geçişi ve filtrelenmiş işletmeleri haritada gösterme eklendi.
+- Koordinatı olan işletmeler haritada işaretlenir; koordinatı olmayanlar listede kalır. Mevcut yakındaki işletme sıralaması ve harita bağlantıları korunmuştur.
+- Harita görünümü seçildiğinde Leaflet yüklenir; OpenStreetMap katmanında kaynak atfı gösterilir.
+- Merge sonrası GitHub Actions run #34 (ID `50845909301`) tamamlandı ve başarılı oldu. Bağımlılık kurulumu, npm audit (high), lint ve production build adımları başarılı.
+- Vercel deployment durumu ve canlı sayfadaki harita davranışı henüz bağımsız olarak doğrulanmadı. Canlı URL'ye bu oturumdaki web erişimi başarısız oldu; Vercel paneline doğrudan erişim aracı bulunamadı.
+- Bir sonraki doğrulama: Vercel'de main commit `0e81d28` için deployment'ın Ready olduğunun kontrolü ve canlı rehber sayfasında harita görünümünün denenmesi.
